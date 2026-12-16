@@ -94,6 +94,18 @@ After the checks and approval above, apply `202612160002_review_recall.sql` in d
 
 Cached clients keep using `record_learning`. Measured reviews use `record_review_learning` with two cumulative counts on the same launch. Only completed positions with prior local spelling errors qualify, including standalone “Revisit a few words” practice and excluding injected quick recaps. The report sums counts over the same UTC start window and divides totals. NULL means no measurements, zero attempts means no rate. The existing 90-day purge covers both columns. No word IDs or additional events.
 
+### Engagement milestones
+
+1. Review the new cross-visit local storage under PECR and UK GDPR before enabling it, including the statistical-purpose conditions, objection, younger users and whether prior consent is necessary. A lack of server-side identity does not settle this. Confirm the bilingual notice and [Google Play answers](../android/README.md#google-play-data-safety-review). If prior consent is needed, leave milestone measurement disabled pending an approved mechanism.
+2. Follow the approved migration workflow above, development first. Apply `202612160003_engagement_milestones.sql` before releasing the app. Check `purge-engagement-receipts` and admin access. Run `tests/engagement.sql` on a disposable database only. No change to existing RPCs, client payloads or collection flags.
+3. Keep the new flags unset until approved. For production web and Android TWA only, set server `ENGAGEMENT_MILESTONES=enabled` and build with `VITE_ENGAGEMENT_MILESTONES=enabled` alongside the existing learner analytics flags. Deploy the API before or with the matching client. A client enabled too early can consume milestones without delivering them. No iOS update.
+
+The existing all-session local total includes earlier and excluded practice and lacks distinct dates. Use only new, eligible finish callbacks, once per launch. Count journey, library and review classifications (including standalone Revisit), excluding separately classified shared, custom, support and other practice. An injected recap is part of its parent. Under an exclusive Web Lock, `spelio-engagement-v1` stores a session count capped at 50 and up to nine distinct UTC dates from the device clock, replaced by a completion flag at ten. No identifier or queued submissions persist. Reset progress leaves this separate analytics state intact. Opt-out, Do Not Track and signed-in use pause measurement without catch-up. Blocked storage or missing Web Locks skips measurement.
+
+Each newly reached threshold gets a separate random UUID and request, without session ID, practice date or content. Persist progress first. One in-memory retry on network or server failure reuses that UUID. The database accepts each UUID once within the 90-day receipt window. It keeps only ten aggregate counters and their first dates longer term. Period totals use server receipt dates including today, not the session start date. The first report marks observed coverage, not a common cohort start.
+
+Storage clearing, profile changes and reinstallations can restart measurement. People sharing a profile count together and multiple devices can count separately. Missed reports, interrupted requests, clock errors, old clients, opt-outs and abuse can skew totals. Later thresholds may exceed earlier ones, especially in a short period. Do not derive conversion, retention percentages or per-person averages.
+
 ## Analytics privacy assessment
 
 **Decision pending for the website and Android TWA.** Review the current services as well as the proposed learner counts. A first-party endpoint, a cookieless SDK or an opt-out does not settle UK GDPR or PECR. No new consent mechanism is implemented.

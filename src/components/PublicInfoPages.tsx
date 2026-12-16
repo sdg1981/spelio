@@ -171,6 +171,7 @@ export function PrivacyPage({
         <p>{t('footer.analyticsChoice')}</p>
         <p>{t('footer.privacyBody4')}</p>
         <p>{t('footer.learningPrivacy')}</p>
+        <p>{t('footer.milestonePrivacy')}</p>
         <h2 className="font-bold">{t('footer.practicePrivacyTitle')}</h2>
         <p>{t('footer.privacyBody2')}</p>
         <p>{t('footer.privacyBody3')}</p>

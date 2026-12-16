@@ -1,21 +1,36 @@
+import { claimMilestones, type Milestone } from './engagement';
 import { Capacitor } from '@capacitor/core';
 import { analyticsAllowed } from '../analyticsPreference';
 import { supabase } from '../supabaseClient';
 import { eligible, platformFor, type Snapshot } from './learnerAnalytics';
 
-export async function sendLearningActivity(value: Omit<Snapshot, 'platform'>) {
-  if (import.meta.env.VITE_LEARNER_ANALYTICS !== 'enabled') return;
+async function canSend() {
+  if (import.meta.env.VITE_LEARNER_ANALYTICS !== 'enabled') return false;
   if (!supabase || !eligible(import.meta.env.PROD && import.meta.env.MODE === 'production',
-    location.origin, navigator.webdriver, navigator.doNotTrack)) return;
+    location.origin, navigator.webdriver, navigator.doNotTrack) || !analyticsAllowed()) return false;
+  const { data, error } = await supabase.auth.getSession();
+  return !error && !data.session && analyticsAllowed();
+}
+
+export async function measureEngagement(completedAt: number) {
+  if (import.meta.env.VITE_ENGAGEMENT_MILESTONES !== 'enabled' || !await canSend()) return;
+  const hits = await claimMilestones(completedAt, analyticsAllowed);
+  // Independent requests, never attach a session ID or group different milestones.
+  await Promise.all(hits.map(send));
+}
+
+export async function sendLearningActivity(value: Omit<Snapshot, 'platform'>) {
+  await send({ ...value, platform: platformFor(location.origin, Capacitor.getPlatform()) });
+}
+
+async function send(value: Snapshot | Milestone) {
   for (let attempt = 0; attempt < 2; attempt++) {
-    if (!analyticsAllowed()) return;
-    const { data, error } = await supabase.auth.getSession();
-    if (error || data.session || !analyticsAllowed()) return;
+    if (!await canSend() || !analyticsAllowed()) return;
     try {
       const response = await fetch('/api/learning', {
         method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...value, platform: platformFor(location.origin, Capacitor.getPlatform()) }),
+        body: JSON.stringify(value),
         signal: AbortSignal.timeout(5000)
       });
       if (response.status < 500) return;

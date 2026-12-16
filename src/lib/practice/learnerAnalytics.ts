@@ -57,7 +57,10 @@ export function reviewEligibility(words: readonly { id: string }[], progress: Sp
 }
 
 // Owned by the launch, so remounts and repeated callbacks share the same high-water mark.
-export function createRecorder(send: (value: Omit<Snapshot, 'platform'>) => Promise<void>) {
+export function createRecorder(
+  send: (value: Omit<Snapshot, 'platform'>) => Promise<void>,
+  onCompletion?: (completedAt: number) => Promise<void>
+) {
   let start: Pick<Snapshot, 'id' | 'total' | 'kind' | 'material'> | undefined;
   let words = 0;
   let eligiblePositions: readonly boolean[] | undefined;
@@ -94,6 +97,10 @@ export function createRecorder(send: (value: Omit<Snapshot, 'platform'>) => Prom
       if (!start || finished || words !== start.total) return;
       finished = true;
       publish('complete');
+      if (onCompletion && ['journey', 'library', 'review'].includes(start.kind)) {
+        const completedAt = Date.now();
+        void Promise.resolve().then(() => onCompletion(completedAt)).catch(() => {});
+      }
     }
   };
 }

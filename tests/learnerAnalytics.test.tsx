@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { EngagementSummary } from '../src/admin/components/EngagementSummary';
 import { LearningSummary } from '../src/admin/components/LearningSummary';
 import { createRecorder, eligible, platformFor, practiceSource, reviewEligibility, type Snapshot } from '../src/lib/practice/learnerAnalytics';
 import { wordLists, type WordList } from '../src/data/wordLists';
 import { createRecapPracticeStart } from '../src/lib/practice/sessionStart';
 import { createPracticeSession } from '../src/lib/practice/sessionEngine';
 import { applyWordProgressPatch, createDefaultStorage } from '../src/lib/practice/storage';
-import handler, { validSnapshot } from '../api/learning';
+import handler, { validMilestone, validSnapshot } from '../api/learning';
 
 async function run() {
   const web = 'https://spelio.app';
@@ -30,7 +31,9 @@ async function run() {
   assert.deepEqual(practiceSource({ ...list, id: 'custom:secret' }, false, false, true), { kind: 'custom', material: null });
 
   const events: Snapshot[] = [];
-  const session = createRecorder(async v => { events.push({ ...v, platform: 'web' }); });
+  let completions = 0;
+  const session = createRecorder(async v => { events.push({ ...v, platform: 'web' }); },
+    async () => { completions++; throw Error('storage unavailable'); });
   session.finish();
   session.begin(0, source);
   assert.equal(events.length, 0);
@@ -49,6 +52,14 @@ async function run() {
   await new Promise(resolve => setTimeout(resolve, 0));
   assert.deepEqual(events.map(v => [v.event, v.words]), [['start',0],['progress',1],['progress',2],['complete',2]]);
   assert.equal(new Set(events.map(v => v.id)).size, 1);
+  assert.equal(completions, 1); // unfinished session, repeated words and finish callbacks
+  const hit = { event: 'milestone', measure: 'sessions', threshold: 50, id: crypto.randomUUID() };
+  assert(validMilestone(hit));
+  assert(!validSnapshot(hit));
+  for (const change of [{ measure: 'days' }, { threshold: 3 }, { threshold: '1' }, { id: 'x' },
+    { event: 'complete' }, { session: events[0].id }, { word: 'private' }]) {
+    assert(!validMilestone({ ...hit, ...change }));
+  }
   assert(events.every(validSnapshot));
   for (const change of [{ id: 'x' }, { event: 'complete' }, { event: 'unknown' }, { answer: 'secret' },
     { words: -1 }, { total: 12 }, { kind: 'custom' }, { material: 'custom:secret' }, { platform: 'x' }]) {
@@ -126,6 +137,21 @@ async function run() {
   process.env.VERCEL_ENV = 'production';
   await handler({ ...req, body: {} }, res);
   assert.equal(code, 400);
+  process.env.ENGAGEMENT_MILESTONES = 'disabled';
+  await handler({ ...req, body: hit }, res);
+  assert.equal(code, 403);
+  process.env.ENGAGEMENT_MILESTONES = 'enabled';
+  await handler({ ...req, body: { ...hit, threshold: 0 } }, res);
+  assert.equal(code, 400);
+  const milestones = renderToStaticMarkup(<EngagementSummary days={7} report={{
+    first: '2026-09-01', rows: [{ measure: 'days', threshold: 2, period: 11, total: 74 }]
+  }} />);
+  assert.match(milestones, /Last 7 days/);
+  assert.match(milestones, /All time/);
+  assert.match(milestones, />11<\/td><td>74</);
+  assert.match(milestones, /2026-09-01/);
+  assert.match(renderToStaticMarkup(<EngagementSummary days={30} report={{ first: null, rows: [] }} />), /No milestones/);
+  assert.match(renderToStaticMarkup(<EngagementSummary days={30} report="error" />), /unavailable/);
   const empty = { first: null, today: '2026-12-16', started: 0, words: 0, completed: 0, rate: null,
     daily: null, platforms: null, kinds: null, popular: null };
   assert.match(renderToStaticMarkup(<LearningSummary report={empty} />), /No sessions recorded yet/);

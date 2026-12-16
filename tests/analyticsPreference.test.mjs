@@ -5,7 +5,8 @@ import { build } from 'vite';
 // Replace the database client and network. Never read a project's .env files.
 const result = await build({
   configFile: false, envFile: false, logLevel: 'error',
-  define: { 'import.meta.env.VITE_LEARNER_ANALYTICS': JSON.stringify('enabled') },
+  define: { 'import.meta.env.VITE_ENGAGEMENT_MILESTONES': JSON.stringify('enabled'),
+    'import.meta.env.VITE_LEARNER_ANALYTICS': JSON.stringify('enabled') },
   plugins: [{
     name: 'analytics-test', enforce: 'pre',
     resolveId(id) {
@@ -83,7 +84,70 @@ navigator.doNotTrack = '1';
 api.setAnalyticsExcluded(false);
 await expectBlocked();
 navigator.doNotTrack = null;
+// Simulate two tabs sharing the same exclusive lock and storage.
+const milestoneKey = 'spelio-engagement-v1';
+const before = Date.parse('2026-12-16T23:59:59.999Z');
+const midnight = before + 1;
+let lock = Promise.resolve();
+navigator.locks = { request(name, task) {
+  assert.equal(name, milestoneKey);
+  const next = lock.then(task);
+  lock = next.catch(() => {});
+  return next;
+} };
+const anonymous = fakeClient.auth.getSession;
+fakeClient.auth.getSession = async () => ({ data: { session: {} } });
+await api.measureEngagement(before);
+fakeClient.auth.getSession = anonymous;
+navigator.doNotTrack = '1';
+await api.measureEngagement(before);
+navigator.doNotTrack = null;
+api.setAnalyticsExcluded(true);
+await api.measureEngagement(before);
+api.setAnalyticsExcluded(false);
+navigator.webdriver = true;
+await api.measureEngagement(before);
+navigator.webdriver = false;
+assert(!values.has(milestoneKey));
+assert.deepEqual(calls, []);
+
+values.set('spelio-storage-v1', JSON.stringify({ learningStats: { totalSessionsCompleted: 48 } }));
+const hits = [];
+globalThis.fetch = async (url, options) => {
+  assert.equal(url, '/api/learning');
+  const hit = JSON.parse(options.body);
+  assert.deepEqual(Object.keys(hit).sort(), ['event','id','measure','threshold']);
+  assert.equal(hit.event, 'milestone');
+  hits.push(hit);
+  return { status: 204 };
+};
+await Promise.all([api.measureEngagement(before), api.measureEngagement(before)]);
+assert.deepEqual(hits.map(h => h.measure + h.threshold).sort(), ['days1','sessions1','sessions2']);
+await api.measureEngagement(midnight);
+assert.equal(hits.at(-1).measure, 'days');
+assert.equal(hits.at(-1).threshold, 2);
+await api.measureEngagement(before); // delayed completion on an already counted day
+assert.equal(hits.length, 4);
 const timeout = globalThis.setTimeout;
+globalThis.setTimeout = resolve => resolve();
+const deliver = globalThis.fetch;
+let lost;
+globalThis.fetch = async (url, options) => {
+  if (!lost) { lost = options.body; throw Error('response lost'); }
+  assert.equal(options.body, lost);
+  return deliver(url, options);
+};
+await api.measureEngagement(midnight);
+assert.equal(hits.at(-1).threshold, 5);
+globalThis.fetch = deliver;
+globalThis.setTimeout = timeout;
+for (let i = 1; i <= 60; i++) await api.measureEngagement(midnight + i * 86400000);
+assert.deepEqual(hits.filter(h => h.measure === 'sessions').map(h => h.threshold), [1,2,5,10,20,50]);
+assert.deepEqual(hits.filter(h => h.measure === 'days').map(h => h.threshold), [1,2,5,10]);
+assert.equal(new Set(hits.map(h => h.id)).size, 10);
+assert.deepEqual(JSON.parse(values.get(milestoneKey)), { sessions: 50, days: 'done' });
+assert.equal(JSON.parse(values.get('spelio-storage-v1')).learningStats.totalSessionsCompleted, 48);
+
 globalThis.setTimeout = resolve => { api.setAnalyticsExcluded(true); resolve(); };
 globalThis.fetch = async url => { calls.push(url); return { status: 503 }; };
 await api.sendLearningActivity({ event: 'progress', kind: 'review', words: 1, reviewAttempts: 1, reviewRecalls: 1 });
