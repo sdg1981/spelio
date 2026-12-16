@@ -90,9 +90,6 @@ export function Footer({ className = '', variant = 'default', showLinks = false,
           )}
           © {year} Spelio
         </span>
-        {!showFooterLinks && variant === 'home' && (
-          <a className="block mt-2 underline" href="/privacy">{t('footer.privacy')}</a>
-        )}
         {showFooterLinks && (
           <span className="footer-links" aria-label={t('footer.linksLabel')}>
             <a className="footer-link" href="/feedback">{t('footer.feedback')}</a>
