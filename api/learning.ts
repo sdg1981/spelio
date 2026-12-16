@@ -7,7 +7,7 @@ type Request = { method?: string; headers: Record<string, string | string[] | un
 type Response = { setHeader(key: string, value: string): void; status(code: number): Response; end(): void };
 
 function validId(id: unknown) {
-  return typeof id === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(id);
+  return typeof id === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-[48][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(id);
 }
 
 export function validMilestone(input: unknown): input is Milestone {

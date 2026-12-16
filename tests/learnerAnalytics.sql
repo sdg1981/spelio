@@ -1,6 +1,6 @@
 -- Run after the migration in a disposable PostgreSQL database only.
 begin;
-truncate public.learning_sessions;
+truncate public.learning_sessions, public.learning_daily;
 set local role authenticated;
 do $$ begin
   begin perform public.record_review_learning(gen_random_uuid(),'start','web',null,0,2,0,0);

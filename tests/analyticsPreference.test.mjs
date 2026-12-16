@@ -142,6 +142,7 @@ globalThis.fetch = async (url, options) => {
   const hit = JSON.parse(options.body);
   assert.deepEqual(Object.keys(hit).sort(), ['event','id','measure','threshold']);
   assert.equal(hit.event, 'milestone');
+  assert.equal(hit.id[14], '8');
   hits.push(hit);
   return { status: 204 };
 };

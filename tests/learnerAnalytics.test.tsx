@@ -54,7 +54,11 @@ async function run() {
   assert.equal(new Set(events.map(v => v.id)).size, 1);
   assert.equal(completions, 1); // unfinished session, repeated words and finish callbacks
   const hit = { event: 'milestone', measure: 'sessions', threshold: 50, id: crypto.randomUUID() };
-  assert(validMilestone(hit));
+  assert(validMilestone(hit)); // Cached clients still use UUIDv4.
+  assert(validSnapshot({ ...events[0], id: hit.id }));
+  assert.equal(events[0].id[14], '8');
+  assert.equal(parseInt(events[0].id.slice(0, 8), 16), Math.floor(Date.now() / 86400000));
+  assert(validMilestone({ ...hit, id: events[0].id }));
   assert(!validSnapshot(hit));
   for (const change of [{ measure: 'days' }, { threshold: 3 }, { threshold: '1' }, { id: 'x' },
     { event: 'complete' }, { session: events[0].id }, { word: 'private' }]) {

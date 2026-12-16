@@ -1,3 +1,4 @@
+import { analyticsId } from './analyticsId.js';
 export const thresholds = {
   sessions: [1, 2, 5, 10, 20, 50],
   days: [1, 2, 5, 10]
@@ -16,7 +17,7 @@ function advanceEngagement(storage: Storage, completedAt: number): Milestone[] {
   const hits: Milestone[] = [];
   function crossing(measure: Measure, threshold: number) {
     if (thresholds[measure].includes(threshold)) {
-      hits.push({ event: 'milestone', id: crypto.randomUUID(), measure, threshold });
+      hits.push({ event: 'milestone', id: analyticsId(), measure, threshold });
     }
   }
   if (state.sessions < Math.max(...thresholds.sessions)) {

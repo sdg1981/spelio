@@ -1,3 +1,4 @@
+import { analyticsId } from './analyticsId.js';
 import { PRACTICE_LIBRARY_COLLECTION_ID } from './wordListDisplay';
 import type { SpelioStorage } from './storage';
 import type { WordList } from '../../data/wordLists';
@@ -80,7 +81,7 @@ export function createRecorder(
     begin(total: number, source: () => Pick<Snapshot, 'kind' | 'material'>, eligibility?: readonly boolean[]) {
       if (signal?.aborted || start || !total) return;
       try {
-        start = { id: crypto.randomUUID(), total, ...source() };
+        start = { id: analyticsId(), total, ...source() };
         if (start.kind === 'review' && eligibility?.length === total) eligiblePositions = eligibility;
         publish('start');
       } catch { /* Analytics is optional, including on older WebViews. */ }

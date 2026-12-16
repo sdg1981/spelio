@@ -1,7 +1,7 @@
 -- Disposable local database only. Test the migration in a transaction.
 begin;
 set local request.jwt.claims = '{}';
-truncate public.engagement_receipts, public.engagement_totals;
+truncate public.engagement_receipts, public.engagement_totals, public.engagement_daily;
 set local role anon;
 do $$ begin
   begin perform public.engagement_report(7); raise exception 'anonymous report';
