@@ -1,4 +1,5 @@
 import { PRACTICE_LIBRARY_COLLECTION_ID } from './wordListDisplay';
+import type { SpelioStorage } from './storage';
 import type { WordList } from '../../data/wordLists';
 import { getTypoGracePracticeContext } from './typoGraceAnalyticsModel';
 import { SPELIO_PUBLIC_ORIGIN } from '../nativeOrigin';
@@ -12,6 +13,8 @@ export type Snapshot = {
   id: string;
   event: 'start' | 'progress' | 'complete';
   words: number;
+  reviewAttempts?: number;
+  reviewRecalls?: number;
   total: number;
   kind: keyof typeof practiceLabels;
   platform: keyof typeof platformLabels;
@@ -40,28 +43,48 @@ export function practiceSource(list: WordList | undefined, review: boolean, supp
   return { kind, material: list?.id ?? null };
 }
 
+// Freeze the evidence before a mistake in this encounter can change progress.
+// Only booleans indexed by queue position reach the recorder.
+export function reviewEligibility(words: readonly { id: string }[], progress: SpelioStorage['wordProgress'],
+  reviewDifficult: boolean, recap: boolean) {
+  if (!reviewDifficult || recap) return undefined;
+  return words.map(word => {
+    const errors = progress[word.id]?.incorrectAttempts;
+    return Number.isSafeInteger(errors) && errors > 0;
+  });
+}
+
 // Owned by the launch, so remounts and repeated callbacks share the same high-water mark.
 export function createRecorder(send: (value: Omit<Snapshot, 'platform'>) => Promise<void>) {
   let start: Pick<Snapshot, 'id' | 'total' | 'kind' | 'material'> | undefined;
   let words = 0;
+  let eligiblePositions: readonly boolean[] | undefined;
+  let reviewAttempts = 0;
+  let reviewRecalls = 0;
   let finished = false;
   let started = Promise.resolve();
   function publish(event: Snapshot['event']) {
     if (!start) return;
-    const value = { ...start, words, event };
+    const counts = eligiblePositions ? { reviewAttempts, reviewRecalls } : {};
+    const value = { ...start, words, event, ...counts };
     const pending = started.then(() => send(value)).catch(() => {});
     if (event === 'start') started = pending;
   }
   return {
-    begin(total: number, source: () => Pick<Snapshot, 'kind' | 'material'>) {
+    begin(total: number, source: () => Pick<Snapshot, 'kind' | 'material'>, eligibility?: readonly boolean[]) {
       if (start || !total) return;
       try {
         start = { id: crypto.randomUUID(), total, ...source() };
+        if (start.kind === 'review' && eligibility?.length === total) eligiblePositions = eligibility;
         publish('start');
       } catch { /* Analytics is optional, including on older WebViews. */ }
     },
-    word(position: number) {
+    word(position: number, clean = false) {
       if (!start || finished || position <= words || position > start.total) return;
+      if (eligiblePositions?.[position - 1]) {
+        reviewAttempts++;
+        if (clean) reviewRecalls++;
+      }
       words = position;
       publish('progress');
     },

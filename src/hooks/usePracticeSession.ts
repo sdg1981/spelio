@@ -1,4 +1,4 @@
-import { practiceSource, type Recorder } from '../lib/practice/learnerAnalytics';
+import { practiceSource, reviewEligibility, type Recorder } from '../lib/practice/learnerAnalytics';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PracticeWord, WordList } from '../data/wordLists';
 import { getAnswer, getPrompt } from '../data/wordLists';
@@ -159,11 +159,15 @@ export function usePracticeSession({
     () => disableQuickRecap ? null : selectPreSessionRecapWord(sessionStorage, lists, session.words, reviewDifficult || includeRecapDue),
     [sessionKey]
   );
+  const eligibleReviewWords = useMemo(
+    () => reviewEligibility(session.words, sessionStorage.wordProgress, reviewDifficult, includeRecapDue),
+    [sessionKey]
+  );
   function beginMeasurement() {
     recorder?.begin(session.words.length + Number(Boolean(recapWord)), () => practiceSource(
       session.listIds.length === 1 ? lists.find(list => list.id === session.listIds[0]) : undefined,
       reviewDifficult || includeRecapDue, detached, shared
-    ));
+    ), eligibleReviewWords);
   }
   const sessionIdentity = `${recapWord?.id ?? ''}:${session.words.map(word => word.id).join('|')}`;
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -519,7 +523,6 @@ export function usePracticeSession({
     if (!currentWord) return;
     recordPracticeInteraction();
 
-    recorder?.word(isRecapActive ? 1 : currentIndex + 1 + Number(Boolean(recapWord)));
     const completingInjectedRecap = isRecapActive;
     const completingRecap = completingInjectedRecap || includeRecapDue;
     const hadIssueInThisSession =
@@ -529,6 +532,7 @@ export function usePracticeSession({
       revealedWordIdsRef.current.has(currentWord.id) ||
       lettersRef.current.some(letter => letter.revealed);
 
+    recorder?.word(isRecapActive ? 1 : currentIndex + 1 + Number(Boolean(recapWord)), !hadIssueInThisSession);
     persistWordProgress(currentWord, {
       completed: true,
       cleanCompleted: !hadIssueInThisSession,

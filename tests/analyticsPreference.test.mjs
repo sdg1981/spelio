@@ -42,7 +42,7 @@ globalThis.fakeClient = {
 globalThis.fetch = async url => { calls.push(url); return { status: 204 }; };
 const api = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));
 const send = () => Promise.all([
-  api.sendLearningActivity({ event: 'start' }),
+  api.sendLearningActivity({ event: 'progress', kind: 'review', words: 1, reviewAttempts: 1, reviewRecalls: 1 }),
   api.recordMobileTypoGraceEvent({ eventName: 'mobile_adjacent_typo_detected', platform: 'android' })
 ]);
 const view = () => api.filterPageView({ type: 'pageview', url: 'https://spelio.app/practice' });
@@ -86,7 +86,7 @@ navigator.doNotTrack = null;
 const timeout = globalThis.setTimeout;
 globalThis.setTimeout = resolve => { api.setAnalyticsExcluded(true); resolve(); };
 globalThis.fetch = async url => { calls.push(url); return { status: 503 }; };
-await api.sendLearningActivity({ event: 'start' });
+await api.sendLearningActivity({ event: 'progress', kind: 'review', words: 1, reviewAttempts: 1, reviewRecalls: 1 });
 globalThis.setTimeout = timeout;
 assert.deepEqual(calls.splice(0), ['/api/learning']); // retry cancelled
 api.setAnalyticsExcluded(false);

@@ -88,6 +88,12 @@ against a reset local Supabase database and the script rolls back.
 
 Only the production host accepts reports. A per-instance limit of 240 submissions per address per minute can undercount shared networks and cannot stop distributed abuse. No address is written to the analytics table. Review infrastructure logs separately. Each launch sends a start, cumulative counts and a finish with at most one retry per submission. Missed starts, offline use and suspended apps can undercount. No replay on restart. See section 17 of the MVP specification for reporting conventions.
 
+### Review recall upgrade for existing installations
+
+After the checks and approval above, apply `202612160002_review_recall.sql` in development first. Verify both RPC paths and admin reports, then repeat the history check, dry run and approval for production. Apply the migration before deploying the API and hosted client. Keep existing collection flags unchanged. No new native build or backfill.
+
+Cached clients keep using `record_learning`. Measured reviews use `record_review_learning` with two cumulative counts on the same launch. Only completed positions with prior local spelling errors qualify. The report sums counts over the same UTC start window and divides totals. NULL means no measurements, zero attempts means no rate. The existing 90-day purge covers both columns. No word IDs or additional events.
+
 ## Analytics privacy assessment
 
 **Decision pending for the website and Android TWA.** Review the current services as well as the proposed learner counts. A first-party endpoint, a cookieless SDK or an opt-out does not settle UK GDPR or PECR. No new consent mechanism is implemented.
@@ -95,7 +101,7 @@ Only the production host accepts reports. A per-instance limit of 240 submission
 | Purpose | Data minimisation and remaining checks |
 | --- | --- |
 | Improve navigation | Vercel counts sanitised public paths, visits and referrals, with a short-lived visitor hash, broad geography and browser/device information. Confirm live SDK storage/access, referrers, hash inputs, provider retention and any secondary use. Keep bot protection separate. |
-| Improve spelling materials and completion | Supabase matches cumulative word counts and completion to a random, in-memory launch code. Only the start day, type, platform, eligible public list, totals and completion flag accompany it. No typed answers, custom identifiers, IP column or cross-launch key. Check whether sparse combinations and infrastructure logs could still single someone out. |
+| Improve spelling materials and completion | Supabase matches cumulative word counts and completion to a random, in-memory launch code. Only the start day, type, platform, eligible public list, totals (including eligible review attempts and successful recalls) and completion flag accompany it. No typed answers, custom identifiers, IP column or cross-launch key. Check whether sparse combinations and infrastructure logs could still single someone out. |
 | Evaluate mobile typing help | Supabase increments aggregate counters by outcome, platform, practice context and strict mode. No typed characters, word IDs or session key. No scheduled expiry for these totals. Review continued need and small counts. |
 
 **Choice and boundaries.** The Privacy page preserves the original local objection flag until changed or site data is cleared. Other profiles need their own choice. This flag only remembers a requested preference. Document the strictly necessary rationale for that storage. Do Not Track takes precedence. Unreadable storage suppresses reporting. A failed write blocks reports on the current page and displays a warning. Objection stops future sends, including retries, without recalling in-flight requests or deleting past counts. Test the choice on shared school devices. Security rate limits, list creation, feedback and local learning progress have separate purposes.

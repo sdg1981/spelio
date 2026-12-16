@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { LearningSummary } from '../src/admin/components/LearningSummary';
-import { createRecorder, eligible, platformFor, practiceSource, type Snapshot } from '../src/lib/practice/learnerAnalytics';
+import { createRecorder, eligible, platformFor, practiceSource, reviewEligibility, type Snapshot } from '../src/lib/practice/learnerAnalytics';
 import type { WordList } from '../src/data/wordLists';
 import handler, { validSnapshot } from '../api/learning';
 
@@ -51,6 +51,39 @@ async function run() {
     { words: -1 }, { total: 12 }, { kind: 'custom' }, { material: 'custom:secret' }, { platform: 'x' }]) {
     assert(!validSnapshot({ ...events[0], ...change }));
   }
+  const review = createRecorder(async v => { events.push({ ...v, platform: 'web' }); });
+  const words = ['clean', 'wrong', 'assisted', 'revealOnly', 'unseen'].map(id => ({ id }));
+  const prior = { difficult: true, seen: true, completedCount: 1, incorrectAttempts: 1, revealedCount: 0 };
+  const progress = { clean: prior, wrong: prior, assisted: prior,
+    revealOnly: { ...prior, incorrectAttempts: 0, revealedCount: 1 } };
+  const eligibility = reviewEligibility(words, progress, true, false);
+  assert.deepEqual(eligibility, [true, true, true, false, false]);
+  assert.equal(reviewEligibility(words, progress, false, false), undefined);
+  assert.equal(reviewEligibility(words, progress, false, true), undefined);
+  progress.revealOnly.incorrectAttempts++; // current error must not retrospectively qualify
+  review.begin(words.length, () => practiceSource(list, true, false, false), eligibility);
+  review.word(1, true);
+  review.word(1, true);
+  review.word(2, false);
+  review.word(2, true);
+  review.word(3, false);
+  review.word(4, false);
+  review.word(5, true);
+  review.finish();
+  review.finish();
+  await new Promise(resolve => setTimeout(resolve, 0));
+  const measured = events.slice(4);
+  assert.deepEqual(measured.map(e => [e.reviewAttempts, e.reviewRecalls]),
+    [[0,0],[1,1],[2,1],[3,1],[3,1],[3,1],[3,1]]);
+  assert(measured.every(validSnapshot));
+  assert(validSnapshot({ ...events[0], kind: 'review' })); // cached client
+  for (const change of [{ reviewAttempts: 6 }, { reviewRecalls: 4 }, { reviewRecalls: -1 },
+    { reviewAttempts: 1.5 }, { reviewAttempts: null }, { kind: 'library' }, { wordId: 'secret' }]) {
+    assert(!validSnapshot({ ...measured[6], ...change }));
+  }
+  assert(!validSnapshot({ ...events[0], kind: 'review', reviewAttempts: 0 }));
+  assert(!validSnapshot({ ...measured[0], reviewAttempts: 1 }));
+
   let code = 0;
   const res = { setHeader() {}, status(n: number) { code = n; return this; }, end() {} };
   process.env.VERCEL_ENV = 'preview';
@@ -65,6 +98,10 @@ async function run() {
     daily: null, platforms: null, kinds: null, popular: null };
   assert.match(renderToStaticMarkup(<LearningSummary report={empty} />), /No sessions recorded yet/);
   assert.match(renderToStaticMarkup(<LearningSummary report={{ ...empty, first: '2026-11-01' }} />), /No sessions started/);
+  const history = { ...empty, first: '2026-12-15', started: 2 };
+  assert.match(renderToStaticMarkup(<LearningSummary report={history} />), /No measured reviews/);
+  assert.match(renderToStaticMarkup(<LearningSummary report={{ ...history, reviewAttempts: 0, reviewRecalls: 0 }} />), /No eligible attempts/);
+  assert.match(renderToStaticMarkup(<LearningSummary report={{ ...history, reviewAttempts: 2, reviewRecalls: 0, recallRate: 0 }} />), />0%</);
   console.log('Learner analytics tests passed');
 }
 void run();

@@ -5,6 +5,7 @@ type Counts = { started: number; completed: number };
 type Row = Counts & { label: string; words: number };
 export type Report = Counts & {
   first: string | null; today: string; words: number; rate: number | null;
+  reviewAttempts?: number | null; reviewRecalls?: number | null; recallRate?: number | null;
   daily: (Counts & { day: string })[] | null;
   platforms: Row[] | null; kinds: Row[] | null; popular: Row[] | null;
 };
@@ -41,6 +42,25 @@ export function LearningSummary({ report }: { report: Report }) {
         </AdminCard>)}
       </div>
       {!report.started ? <p>No sessions started in this period.</p> : <>
+        <AdminCard className="p-5">
+          <dl className="grid gap-4 sm:grid-cols-3">
+            {Object.entries({
+              'Successful review recalls': report.reviewRecalls ?? 'Unavailable',
+              'Eligible review attempts': report.reviewAttempts ?? 'Unavailable',
+              'Successful review recall rate': report.recallRate == null ? '—' : report.recallRate + '%'
+            }).map(([label, value]) => <div key={label}>
+              <dt className="text-sm text-slate-600">{label}</dt>
+              <dd className="text-xl font-bold">{value}</dd>
+            </div>)}
+          </dl>
+          <p className="mt-3 text-sm leading-6 text-slate-600">
+            Successful review recalls measure occasions when learners correctly spell a previously misspelled word on their first review attempt, without spelling assistance. This indicates short-term learning progress, not necessarily long-term retention.
+          </p>
+          <p className="mt-1 text-sm text-slate-600">
+            Counts are occurrences, not distinct learners or words. Only reviews that recorded these counts are included.
+            {report.reviewAttempts == null ? ' No measured reviews in this period.' : report.reviewAttempts === 0 ? ' No eligible attempts for a rate.' : ''}
+          </p>
+        </AdminCard>
         <AdminCard className="p-5">
           <h2 className="text-lg font-bold">Daily learning activity</h2>
           <p className="my-3 text-sm"><span className="text-slate-600">■ Started</span>　<span className="text-teal-700">■ Completed</span> · Peak {peak}</p>

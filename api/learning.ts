@@ -8,7 +8,12 @@ type Response = { setHeader(key: string, value: string): void; status(code: numb
 export function validSnapshot(input: unknown): input is Snapshot {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return false;
   const v = input as Snapshot;
-  return Object.keys(v).length === 7 &&
+  const extended = 'reviewAttempts' in v || 'reviewRecalls' in v;
+  if (extended && !(v.kind === 'review' &&
+    typeof v.reviewAttempts === 'number' && Number.isInteger(v.reviewAttempts) &&
+    typeof v.reviewRecalls === 'number' && Number.isInteger(v.reviewRecalls) &&
+    v.reviewRecalls >= 0 && v.reviewRecalls <= v.reviewAttempts && v.reviewAttempts <= v.words)) return false;
+  return Object.keys(v).length === (extended ? 9 : 7) &&
     typeof v.id === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(v.id) &&
     ['journey','library','review','custom','shared','support','other'].includes(v.kind) &&
     ['web','ios','android','unknown'].includes(v.platform) &&
@@ -61,10 +66,15 @@ export default async function handler(req: Request, res: Response) {
   if (!url || !key) return res.status(503).end();
   try {
     const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { error } = await db.rpc('record_learning', {
-      p_id: v.id, p_event: v.event, p_kind: v.kind, p_platform: v.platform,
+    const args = {
+      p_id: v.id, p_event: v.event, p_platform: v.platform,
       p_material: v.material, p_words: v.words, p_total: v.total
-    });
+    };
+    const { error } = v.reviewAttempts === undefined
+      ? await db.rpc('record_learning', { ...args, p_kind: v.kind })
+      : await db.rpc('record_review_learning', {
+        ...args, p_attempts: v.reviewAttempts, p_recalls: v.reviewRecalls
+      });
     return res.status(error ? 503 : 204).end();
   } catch {
     return res.status(503).end();

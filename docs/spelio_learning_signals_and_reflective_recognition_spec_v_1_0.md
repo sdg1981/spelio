@@ -217,6 +217,8 @@ Example recognition:
 
 ### Recovery after struggle
 
+The admin recall measure counts completed difficult-word review encounters with a prior committed error for the exact word in local progress at launch. A reveal alone does not establish eligibility. A clean completion counts once unless there was a committed error, spelling reveal or peek in this encounter. Listening again and correcting a pending adjacent-key typo preserve eligibility for success. Exclude recaps. This measures short-term recovery occurrences, not unique words, people or lasting retention.
+
 Example:
 
 > “You struggled with dd earlier, but you’re now spelling those words cleanly.”
