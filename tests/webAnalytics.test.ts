@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { analyticsPath, canMeasureVisit, filterPageView } from '../src/lib/webAnalytics';
 
+Object.defineProperty(globalThis, 'window', { value: { localStorage: { getItem: () => null } } });
 const origin = 'https://spelio.app';
 assert(canMeasureVisit(origin, null, ''));
 assert(canMeasureVisit(origin, '0', 'https://example.org/'));

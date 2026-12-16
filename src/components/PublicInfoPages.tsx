@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { exclusionKey } from '../lib/practice/sendLearningActivity';
+import { useState, useSyncExternalStore } from 'react';
+import { analyticsExcluded, setAnalyticsExcluded, subscribeAnalyticsPreference } from '../lib/analyticsPreference';
 import { ArrowLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { FeedbackFormContent, Footer, getFeedbackLearningMethodOptions, getFeedbackSignalOptions } from './Footer';
@@ -147,10 +147,7 @@ export function PrivacyPage({
   onInterfaceLanguageChange: (language: InterfaceLanguage) => void;
   t: Translate;
 }) {
-  const [excluded, setExcluded] = useState(() => {
-    try { return localStorage.getItem(exclusionKey) === '1'; }
-    catch { return true; }
-  });
+  const excluded = useSyncExternalStore(subscribeAnalyticsPreference, analyticsExcluded);
   const [saveFailed, setSaveFailed] = useState(false);
   return (
     <PublicPageShell
@@ -164,24 +161,24 @@ export function PrivacyPage({
       <h1 className="public-info-title" id="privacy-page-title">{t('footer.privacyTitle')}</h1>
       <div className="public-info-body modal-text">
         <p>{t('footer.privacyBody1')}</p>
-        <p>{t('footer.privacyBody2')}</p>
-        <p>{t('footer.privacyBody3')}</p>
-        <p>{t('footer.privacyBody4')}</p>
-        <p>{t('footer.learningPrivacy')}</p>
+        <h2 className="font-bold">{t('footer.analyticsTitle')}</h2>
         <label className="flex items-start gap-3">
-          <input type="checkbox" className="mt-1" checked={excluded} onChange={event => {
-            const checked = event.target.checked;
-            try {
-              if (checked) localStorage.setItem(exclusionKey, '1');
-              else localStorage.removeItem(exclusionKey);
-              setExcluded(checked);
-              setSaveFailed(false);
-            } catch { setSaveFailed(true); }
-          }} />
-          {t('footer.excludeLearning')}
+          <input type="checkbox" className="mt-1" checked={excluded}
+            onChange={event => setSaveFailed(!setAnalyticsExcluded(event.target.checked))} />
+          {t('footer.excludeAnalytics')}
         </label>
         {saveFailed && <p role="alert">{t('footer.preferenceFailed')}</p>}
+        <p>{t('footer.analyticsChoice')}</p>
+        <p>{t('footer.privacyBody4')}</p>
+        <p>{t('footer.learningPrivacy')}</p>
+        <h2 className="font-bold">{t('footer.practicePrivacyTitle')}</h2>
+        <p>{t('footer.privacyBody2')}</p>
+        <p>{t('footer.privacyBody3')}</p>
+        <p>{t('footer.customPrivacy')}</p>
         <p>{t('footer.privacyBody5')}</p>
+        <h2 className="font-bold">{t('footer.rightsTitle')}</h2>
+        <p>{t('footer.privacyRights')}</p>
+        <p><a className="underline" href="/feedback">{t('footer.privacyContact')}</a> {t('footer.feedbackPrivacy')}</p>
       </div>
     </PublicPageShell>
   );

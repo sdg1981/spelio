@@ -1,3 +1,4 @@
+import { analyticsAllowed } from '../lib/analyticsPreference';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ArrowRight, Copy, LockKeyhole, Share2, ShieldCheck } from 'lucide-react';
@@ -670,5 +671,6 @@ function getBrowserClientId() {
 }
 
 function logCustomListEvent(name: string) {
+  if (!analyticsAllowed()) return;
   window.dispatchEvent(new CustomEvent('spelio-analytics', { detail: { name, anonymous: true } }));
 }

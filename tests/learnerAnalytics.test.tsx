@@ -8,7 +8,7 @@ import handler, { validSnapshot } from '../api/learning';
 async function run() {
   const web = 'https://spelio.app';
   assert(eligible(true, web, false, null));
-  assert(eligible(true, 'capacitor://localhost', false, null));
+  assert(!eligible(true, 'capacitor://localhost', false, null));
   assert(!eligible(false, web, false, null));
   assert(!eligible(true, web, true, null));
   assert(!eligible(true, web, false, '1'));

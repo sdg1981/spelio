@@ -1,3 +1,4 @@
+import { analyticsAllowed } from '../analyticsPreference';
 import { supabase } from '../supabaseClient';
 import type { MobileTypoGraceEvent } from './mobileTypoGrace';
 import type { TypoGracePlatform, TypoGracePracticeContext } from './typoGraceAnalyticsModel';
@@ -14,12 +15,11 @@ export async function recordMobileTypoGraceEvent({
   strictMode: boolean;
 }) {
   try {
-    if (!supabase) return;
-    if (typeof navigator !== 'undefined' && navigator.doNotTrack === '1') return;
+    if (!supabase || !analyticsAllowed()) return;
 
     // Admin-authenticated browser sessions are excluded from aggregate learning signals.
-    const { data } = await supabase.auth.getSession();
-    if (data.session) return;
+    const { data, error: authError } = await supabase.auth.getSession();
+    if (authError || data.session || !analyticsAllowed()) return;
 
     const { error } = await supabase.rpc('increment_mobile_typo_grace_counter', {
       p_event_name: eventName,

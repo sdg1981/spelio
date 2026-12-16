@@ -11,7 +11,7 @@ npm run dev
 
 ## Web analytics
 
-Vercel Web Analytics runs only on the production site at `https://spelio.app`, including installed PWAs and eligible Android web sessions. The public React root supplies one sanitised path per navigation. Query strings, fragments, list identifiers, admin pages and screen changes within the same path are excluded. Visits with Do Not Track enabled or detailed referrer URLs are skipped. The separate Supabase mobile typo-grace counters are unchanged.
+Vercel Web Analytics runs only on the production site at `https://spelio.app`, including installed PWAs and eligible Android web sessions. The public React root supplies one sanitised path per navigation. Query strings, fragments, list identifiers, admin pages and screen changes within the same path are excluded. Visits with Do Not Track enabled or detailed referrer URLs are skipped. The Privacy opt-out and Do Not Track cover page views, learner session reports and mobile typo counters. See the [privacy assessment](docs/database_and_supabase_workflow.md#analytics-privacy-assessment).
 
 After deployment, confirm `/_vercel/insights/script.js` returns JavaScript. Check one view per public navigation (including Back), no views during typing or on admin pages, and referral attribution from an external link in Vercel.
 

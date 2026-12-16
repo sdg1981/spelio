@@ -25,7 +25,7 @@ export function platformFor(origin: string, native: string): Snapshot['platform'
 
 export function eligible(production: boolean, origin: string, automation: boolean, dnt: string | null) {
   return production && !automation && dnt !== '1' &&
-    (origin === SPELIO_PUBLIC_ORIGIN || origin === 'capacitor://localhost');
+    origin === SPELIO_PUBLIC_ORIGIN;
 }
 
 export function practiceSource(list: WordList | undefined, review: boolean, support: boolean, shared: boolean) {

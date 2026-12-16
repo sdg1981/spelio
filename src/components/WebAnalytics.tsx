@@ -1,4 +1,5 @@
 import { Component, useSyncExternalStore, type ReactNode } from 'react';
+import { analyticsAllowed, subscribeAnalyticsPreference } from '../lib/analyticsPreference';
 import { Analytics } from '@vercel/analytics/react';
 import { analyticsPath, canMeasureVisit, filterPageView } from '../lib/webAnalytics';
 
@@ -12,8 +13,10 @@ function currentPath() {
 }
 
 function PageViews() {
+  const allowed = useSyncExternalStore(subscribeAnalyticsPreference, analyticsAllowed);
   // App re-renders on push/replace. Back and forward can keep the same screen.
   const pathname = useSyncExternalStore(subscribe, currentPath);
+  if (!allowed) return null;
   const path = analyticsPath(pathname);
   // A defined route (including null) disables automatic history tracking.
   return <Analytics route={path} path={path} beforeSend={filterPageView} />;

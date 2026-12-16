@@ -220,4 +220,27 @@ https://spelio.app/.well-known/assetlinks.json
 
 Remaining manual steps are signing-key creation/storage, Play Console setup, the store listing, and publishing the live `assetlinks.json` file with the final Play signing certificate fingerprint.
 
-Before enabling learner analytics on the website, review Google Play Data safety for App activity → App interactions collected for Analytics, including optional collection through the Privacy opt-out. Recheck sharing, security and retention answers against provider arrangements and all distributed versions. The TWA receives the website change without an APK update and reports as Web. No new device identifier is introduced. See [Google Play data types](https://support.google.com/googleplay/android-developer/answer/10787469).
+## Google Play Data safety review
+
+The TWA receives the hosted site without an APK update and reports as Web. The Privacy checkbox covers learner sessions, Vercel page views and mobile typo counters in the current browser profile. Do Not Track also suppresses them. The choice does not disable necessary network requests, custom-list abuse controls or hosting security logs.
+
+**Optional collection is conditional.** The updated client allows practice without any of those three reports. This alone does not establish eligibility for the whole package. [Google’s Data safety rules](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en) require the choice to work for everyone for each data type. Before declaring Optional, verify the following.
+
+1. Inventory distributed builds and tracks for `app.spelio.twa`, including older launch URLs, regions, default browsers and cached service-worker clients. Confirm each receives the control and retains it on restart. A checkout cannot verify Play distribution.
+2. Check fresh and upgraded clients. With the box checked, exercise navigation, typing corrections and completion. Confirm no new Vercel views/events, learning POSTs or typo counter RPCs, including after switching tabs and relaunching. Recheck with Do Not Track. Verify practice, shared lists and progress still work.
+3. Check Vercel bot monitoring, access logs, provider-side processing and any other SDKs for unavoidable collection in the same categories, including inferred location. Keep Required wherever collection is unavoidable or universal control is unverified. An opt-out can cover future reports only. Review separately whether prior consent is needed.
+
+### Manual Console settings
+
+Select Spelio → App content → Data safety → Manage (Start for a new form). Export the current answers before editing. Review the whole package and preserve other valid purposes.
+
+| Section | Selection to review |
+| --- | --- |
+| Data collection and security | Collects data **Yes**. Encrypted in transit **Yes** only after confirming all data flows. Answer deletion requests based on the actual process. Local reset and automatic expiry alone do not qualify. No learner account creation. |
+| Data types → App activity → App interactions | Select for page views, practice and typo counts. Under Data usage and handling select **Collected**, ephemeral **No**, purpose **Analytics**. No additional advertising, personalisation, marketing or account purpose from these counts. |
+| Location → Approximate location | Select for Vercel IP-derived geography. **Collected**, **Analytics**, ephemeral **No** if retained in reports. Verify actual geography and retention settings. Session statistics add no location field. |
+| Both types above | **Shared** unchecked only if transfers qualify for exclusions such as processing solely on Spelio’s instructions. Otherwise declare sharing and actual purposes. Select **Users can choose** only after the checks above pass separately for each type. Otherwise use **Required**. |
+| Device or other IDs | No new device identifier from the one-session code. Check existing browser abuse ID, request identifiers and Vercel visitor hash against Google’s definitions. If applicable select **Collected** and the actual purposes, including **Fraud prevention, security and compliance** for abuse controls and **Analytics** for visitor measurement. Assess optionality independently. |
+| Other data | Preserve accurate feedback email, message and custom-list content disclosures. Verify sharing, purposes, deletion and retention independently of analytics. |
+
+Review the store listing preview, submit any corrections and check publication. Verify the [Privacy policy](https://spelio.app/privacy) link under App content, target audience and any Families obligations. For a staged rollout, publish the preference before enabling session measurement and confirm coverage before changing Required to Optional.

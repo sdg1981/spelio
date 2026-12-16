@@ -1,3 +1,4 @@
+import { analyticsAllowed } from './analyticsPreference';
 import type { BeforeSend } from '@vercel/analytics/react';
 import { getSpellingBasicsTopicSlugFromPath } from '../content/spellingBasics';
 import { SPELIO_PUBLIC_ORIGIN } from './nativeOrigin';
@@ -31,7 +32,8 @@ export function canMeasureVisit(origin: string, doNotTrack: string | null, refer
 }
 
 export const filterPageView: BeforeSend = event => {
-  if (event.type !== 'pageview') return null;
+  // The SDK may still be loaded or have a queued view after opt-out.
+  if (!analyticsAllowed() || event.type !== 'pageview') return null;
   try {
     const url = new URL(event.url, SPELIO_PUBLIC_ORIGIN);
     const path = analyticsPath(url.pathname);

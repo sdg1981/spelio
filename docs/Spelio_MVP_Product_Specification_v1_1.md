@@ -2227,7 +2227,7 @@ Prefer aggregate daily statistics over long-term raw event storage. Keep raw eve
 
 Events should be queued or batched where sensible.
 
-Honour Do Not Track and the local session-count opt-out on the Privacy page.
+One browser preference and Do Not Track suppress Vercel page views, learner session reports and mobile typo counters on the web and Android TWA. Existing session opt-outs apply to all three. Keep progress, recommendations and security independent. See the [analytics privacy assessment](database_and_supabase_workflow.md#analytics-privacy-assessment) before enabling collection.
 
 ### 17.6 Privacy and legal note
 
