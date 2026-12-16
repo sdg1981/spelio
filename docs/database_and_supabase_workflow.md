@@ -92,7 +92,7 @@ Only the production host accepts reports. A per-instance limit of 240 submission
 
 After the checks and approval above, apply `202612160002_review_recall.sql` in development first. Verify both RPC paths and admin reports, then repeat the history check, dry run and approval for production. Apply the migration before deploying the API and hosted client. Keep existing collection flags unchanged. No new native build or backfill.
 
-Cached clients keep using `record_learning`. Measured reviews use `record_review_learning` with two cumulative counts on the same launch. Only completed positions with prior local spelling errors qualify. The report sums counts over the same UTC start window and divides totals. NULL means no measurements, zero attempts means no rate. The existing 90-day purge covers both columns. No word IDs or additional events.
+Cached clients keep using `record_learning`. Measured reviews use `record_review_learning` with two cumulative counts on the same launch. Only completed positions with prior local spelling errors qualify, including standalone “Revisit a few words” practice and excluding injected quick recaps. The report sums counts over the same UTC start window and divides totals. NULL means no measurements, zero attempts means no rate. The existing 90-day purge covers both columns. No word IDs or additional events.
 
 ## Analytics privacy assessment
 

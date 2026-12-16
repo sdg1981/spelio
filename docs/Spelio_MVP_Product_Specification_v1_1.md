@@ -2199,7 +2199,7 @@ Keep one random in-memory session UUID per launch. Store only its UTC start day 
 
 ### 17.3 Learner Analytics dashboard
 
-Only authorised admins can query aggregates. For 7, 30 or 90 UTC calendar days including today, attribute all counts to starts in the window. Divide matched completions by starts, leaving the rate unavailable without starts. Show daily starts and matched completions, practice and platform totals and the top ten identifiable lists by starts using live catalogue names. Divide total successful first-attempt unaided recalls by total eligible completed review encounters, excluding recaps and sessions without measurements. No rate without attempts. No profiles or backfill. Vercel Web Analytics, bot monitoring, Google Search Console and the aggregate mobile typo counters remain separate.
+Only authorised admins can query aggregates. For 7, 30 or 90 UTC calendar days including today, attribute all counts to starts in the window. Divide matched completions by starts, leaving the rate unavailable without starts. Show daily starts and matched completions, practice and platform totals and the top ten identifiable lists by starts using live catalogue names. Divide total successful first-attempt unaided recalls by total eligible completed review encounters, including “Revisit a few words” but excluding automatic quick recaps and sessions without measurements. No rate without attempts. No profiles or backfill. Vercel Web Analytics, bot monitoring, Google Search Console and the aggregate mobile typo counters remain separate.
 
 ### 17.4 Admin analytics exclusion
 

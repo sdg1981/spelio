@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { LearningSummary } from '../src/admin/components/LearningSummary';
 import { createRecorder, eligible, platformFor, practiceSource, reviewEligibility, type Snapshot } from '../src/lib/practice/learnerAnalytics';
-import type { WordList } from '../src/data/wordLists';
+import { wordLists, type WordList } from '../src/data/wordLists';
+import { createRecapPracticeStart } from '../src/lib/practice/sessionStart';
+import { createPracticeSession } from '../src/lib/practice/sessionEngine';
+import { applyWordProgressPatch, createDefaultStorage } from '../src/lib/practice/storage';
 import handler, { validSnapshot } from '../api/learning';
 
 async function run() {
@@ -59,7 +62,6 @@ async function run() {
   const eligibility = reviewEligibility(words, progress, true, false);
   assert.deepEqual(eligibility, [true, true, true, false, false]);
   assert.equal(reviewEligibility(words, progress, false, false), undefined);
-  assert.equal(reviewEligibility(words, progress, false, true), undefined);
   progress.revealOnly.incorrectAttempts++; // current error must not retrospectively qualify
   review.begin(words.length, () => practiceSource(list, true, false, false), eligibility);
   review.word(1, true);
@@ -83,6 +85,36 @@ async function run() {
   }
   assert(!validSnapshot({ ...events[0], kind: 'review', reviewAttempts: 0 }));
   assert(!validSnapshot({ ...measured[0], reviewAttempts: 1 }));
+
+  // The home action revisits resolved, recap-due words, including reveal-only history.
+  const catalogue = wordLists.find(item => item.isActive && item.words.length >= 3)!;
+  const selected = catalogue.words.slice(0, 3);
+  let storage = createDefaultStorage();
+  for (const word of selected) {
+    storage = applyWordProgressPatch(storage, word, word === selected[2] ? { revealed: true } : { incorrect: true });
+    storage = applyWordProgressPatch(storage, word, { completed: true, cleanCompleted: true });
+  }
+  const launch = createRecapPracticeStart(storage);
+  assert.equal(launch.mode, 'recap');
+  const queue = createPracticeSession([catalogue], launch.storage, launch.review, launch.recap);
+  assert.equal(queue.words.length, 3);
+  const revisit = createRecorder(async v => { events.push({ ...v, platform: 'web' }); });
+  revisit.begin(queue.words.length, () => practiceSource(catalogue, launch.review || launch.recap, false, false),
+    reviewEligibility(queue.words, launch.storage.wordProgress, launch.review, launch.recap));
+  queue.words.forEach((word, index) => {
+    revisit.word(index + 1, word.id !== selected[1].id);
+    revisit.word(index + 1, true); // retry cannot upgrade or duplicate a result
+  });
+  revisit.finish();
+  revisit.finish();
+  await new Promise(resolve => setTimeout(resolve, 0));
+  const result = events[events.length - 1];
+  assert(validSnapshot(result));
+  assert.equal(result.kind, 'review');
+  assert.equal(result.event, 'complete');
+  assert.equal(result.reviewAttempts, 2);
+  assert.equal(result.reviewRecalls, 1);
+  assert.equal(reviewEligibility(queue.words, storage.wordProgress, false, false), undefined);
 
   let code = 0;
   const res = { setHeader() {}, status(n: number) { code = n; return this; }, end() {} };

@@ -46,8 +46,10 @@ export function practiceSource(list: WordList | undefined, review: boolean, supp
 // Freeze the evidence before a mistake in this encounter can change progress.
 // Only booleans indexed by queue position reach the recorder.
 export function reviewEligibility(words: readonly { id: string }[], progress: SpelioStorage['wordProgress'],
-  reviewDifficult: boolean, recap: boolean) {
-  if (!reviewDifficult || recap) return undefined;
+  reviewDifficult: boolean, revisit: boolean) {
+  // Only the standalone “Revisit a few words” launch sets includeRecapDue.
+  // An injected quick recap in normal practice leaves both flags false.
+  if (!reviewDifficult && !revisit) return undefined;
   return words.map(word => {
     const errors = progress[word.id]?.incorrectAttempts;
     return Number.isSafeInteger(errors) && errors > 0;
