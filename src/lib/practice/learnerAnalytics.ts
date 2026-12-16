@@ -59,7 +59,8 @@ export function reviewEligibility(words: readonly { id: string }[], progress: Sp
 // Owned by the launch, so remounts and repeated callbacks share the same high-water mark.
 export function createRecorder(
   send: (value: Omit<Snapshot, 'platform'>) => Promise<void>,
-  onCompletion?: (completedAt: number) => Promise<void>
+  onCompletion?: (completedAt: number) => Promise<void>,
+  signal?: AbortSignal
 ) {
   let start: Pick<Snapshot, 'id' | 'total' | 'kind' | 'material'> | undefined;
   let words = 0;
@@ -72,12 +73,12 @@ export function createRecorder(
     if (!start) return;
     const counts = eligiblePositions ? { reviewAttempts, reviewRecalls } : {};
     const value = { ...start, words, event, ...counts };
-    const pending = started.then(() => send(value)).catch(() => {});
+    const pending = started.then(() => signal?.aborted ? undefined : send(value)).catch(() => {});
     if (event === 'start') started = pending;
   }
   return {
     begin(total: number, source: () => Pick<Snapshot, 'kind' | 'material'>, eligibility?: readonly boolean[]) {
-      if (start || !total) return;
+      if (signal?.aborted || start || !total) return;
       try {
         start = { id: crypto.randomUUID(), total, ...source() };
         if (start.kind === 'review' && eligibility?.length === total) eligiblePositions = eligibility;
@@ -85,7 +86,7 @@ export function createRecorder(
       } catch { /* Analytics is optional, including on older WebViews. */ }
     },
     word(position: number, clean = false) {
-      if (!start || finished || position <= words || position > start.total) return;
+      if (signal?.aborted || !start || finished || position <= words || position > start.total) return;
       if (eligiblePositions?.[position - 1]) {
         reviewAttempts++;
         if (clean) reviewRecalls++;
@@ -94,12 +95,12 @@ export function createRecorder(
       publish('progress');
     },
     finish() {
-      if (!start || finished || words !== start.total) return;
+      if (signal?.aborted || !start || finished || words !== start.total) return;
       finished = true;
       publish('complete');
       if (onCompletion && ['journey', 'library', 'review'].includes(start.kind)) {
         const completedAt = Date.now();
-        void Promise.resolve().then(() => onCompletion(completedAt)).catch(() => {});
+        void Promise.resolve().then(() => signal?.aborted ? undefined : onCompletion(completedAt)).catch(() => {});
       }
     }
   };

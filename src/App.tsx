@@ -1,3 +1,4 @@
+import { analyticsSignal } from './lib/analyticsPreference';
 import { createRecorder } from './lib/practice/learnerAnalytics';
 import { sendLearningActivity, measureEngagement } from './lib/practice/sendLearningActivity';
 import { WebAnalytics } from './components/WebAnalytics';
@@ -173,7 +174,7 @@ export default function App() {
   const [feedbackModalOpen, setFeedbackModalOpen] = useState(false);
   const [lastResult, setLastResult] = useState<SessionResult | null>(storage.lastSessionResult);
   const [practiceSessionKey, setPracticeSessionKey] = useState(0);
-  const recorder = useMemo(() => createRecorder(sendLearningActivity, measureEngagement), [practiceSessionKey]);
+  const recorder = useMemo(() => createRecorder(sendLearningActivity, measureEngagement, analyticsSignal()), [practiceSessionKey]);
   const [practiceStartStorage, setPracticeStartStorage] = useState<SpelioStorage | null>(null);
   const [resetStatusVisible, setResetStatusVisible] = useState(false);
   // Do not expose the bundled snapshot as current content while the authoritative

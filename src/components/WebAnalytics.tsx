@@ -18,7 +18,8 @@ function PageViews() {
   const pathname = useSyncExternalStore(subscribe, currentPath);
   if (!allowed) return null;
   const path = analyticsPath(pathname);
-  // A defined route (including null) disables automatic history tracking.
+  if (!path) return null;
+  // An explicit route disables automatic history tracking.
   return <Analytics route={path} path={path} beforeSend={filterPageView} />;
 }
 

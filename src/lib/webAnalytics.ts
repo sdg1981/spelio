@@ -4,7 +4,7 @@ import { getSpellingBasicsTopicSlugFromPath } from '../content/spellingBasics';
 import { SPELIO_PUBLIC_ORIGIN } from './nativeOrigin';
 
 const pages = new Set([
-  '/', '/cy', '/how-spelio-works', '/feedback', '/privacy', '/about', '/install',
+  '/', '/cy', '/how-spelio-works', '/feedback', '/about', '/install',
   '/word-lists', '/spelling-basics', '/practice', '/custom-list/new'
 ]);
 

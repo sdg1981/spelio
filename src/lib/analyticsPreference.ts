@@ -3,6 +3,23 @@ const key = 'spelio-exclude-learning-analytics';
 const change = 'spelio-analytics-preference-change';
 let blockedInMemory = false;
 
+// Work from before an objection must stay cancelled even after a later opt-in.
+let pending: AbortController | undefined;
+export function analyticsSignal() {
+  if (!pending || pending.signal.aborted) pending = new AbortController();
+  if (!analyticsAllowed()) pending.abort();
+  return pending.signal;
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', event => {
+    if (event.key === key && event.newValue === '1') pending?.abort();
+  });
+  window.addEventListener('pageshow', () => {
+    if (!analyticsAllowed()) pending?.abort();
+  });
+}
+
 export function analyticsExcluded() {
   try {
     return blockedInMemory || window.localStorage.getItem(key) === '1';
@@ -25,6 +42,7 @@ export function setAnalyticsExcluded(excluded: boolean) {
     // If storage is blocked or full, still honour the objection for this page.
   }
   blockedInMemory = !saved;
+  if (excluded || !saved) pending?.abort();
   window.dispatchEvent(new Event(change));
   return saved;
 }

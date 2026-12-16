@@ -24,7 +24,7 @@ for (const [input, expected] of [
   assert.equal(analyticsPath(new URL(url).pathname), expected);
   assert.deepEqual(filterPageView({ type: 'pageview', url }), { type: 'pageview', url: origin + expected });
 }
-for (const url of ['/admin', '/admin/settings', '/unknown', '/spelling-basics/private', 'https://other.example/']) {
+for (const url of ['/privacy', '/admin', '/admin/settings', '/unknown', '/spelling-basics/private', 'https://other.example/']) {
   assert.equal(filterPageView({ type: 'pageview', url }), null);
 }
 assert.equal(filterPageView({ type: 'event', url: origin }), null);

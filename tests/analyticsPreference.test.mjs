@@ -16,7 +16,7 @@ const result = await build({
     load(id) {
       if (id === '\0../supabaseClient') return 'export const supabase = globalThis.fakeClient';
       if (id === '\0test-entry') return [
-        'analyticsPreference', 'webAnalytics', 'practice/sendLearningActivity',
+        'analyticsPreference', 'webAnalytics', 'practice/learnerAnalytics', 'practice/sendLearningActivity',
         'practice/typoGraceAnalytics', 'practice/inputFlow', 'practice/mobileTypoGrace',
         'practice/storage'
       ].map(path => 'export * from "/src/lib/' + path + '.ts"').join(';');
@@ -38,7 +38,7 @@ Object.defineProperty(globalThis, 'navigator', { value: { webdriver: false, doNo
 const calls = [];
 globalThis.fakeClient = {
   auth: { getSession: async () => ({ data: { session: null } }) },
-  rpc: async name => { calls.push(name); return {}; }
+  rpc: name => ({ abortSignal: async signal => { if (!signal.aborted) calls.push(name); return {}; } })
 };
 globalThis.fetch = async url => { calls.push(url); return { status: 204 }; };
 const api = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));
@@ -111,6 +111,30 @@ navigator.webdriver = false;
 assert(!values.has(milestoneKey));
 assert.deepEqual(calls, []);
 
+// An opt-out while waiting for the lock must survive a quick re-enable.
+const originalLocks = navigator.locks;
+navigator.locks = { request: async (_, task) => {
+  api.setAnalyticsExcluded(true);
+  api.setAnalyticsExcluded(false);
+  return task();
+} };
+await api.measureEngagement(before);
+navigator.locks = originalLocks;
+assert(!values.has(milestoneKey));
+assert.deepEqual(calls, []);
+
+// A storage event from another tab cancels the launch and queued review data.
+const queued = api.createRecorder(api.sendLearningActivity, api.measureEngagement, api.analyticsSignal());
+queued.begin(1, () => ({ kind: 'review', material: null }), [true]);
+queued.word(1, true);
+queued.finish();
+values.set(key, '1');
+window.dispatchEvent(Object.assign(new Event('storage'), { key, newValue: '1' }));
+api.setAnalyticsExcluded(false);
+await new Promise(resolve => setTimeout(resolve, 0));
+assert(!values.has(milestoneKey));
+assert.deepEqual(calls, []);
+
 values.set('spelio-storage-v1', JSON.stringify({ learningStats: { totalSessionsCompleted: 48 } }));
 const hits = [];
 globalThis.fetch = async (url, options) => {
@@ -148,11 +172,19 @@ assert.equal(new Set(hits.map(h => h.id)).size, 10);
 assert.deepEqual(JSON.parse(values.get(milestoneKey)), { sessions: 50, days: 'done' });
 assert.equal(JSON.parse(values.get('spelio-storage-v1')).learningStats.totalSessionsCompleted, 48);
 
-globalThis.setTimeout = resolve => { api.setAnalyticsExcluded(true); resolve(); };
+globalThis.setTimeout = resolve => { api.setAnalyticsExcluded(true); api.setAnalyticsExcluded(false); resolve(); };
 globalThis.fetch = async url => { calls.push(url); return { status: 503 }; };
 await api.sendLearningActivity({ event: 'progress', kind: 'review', words: 1, reviewAttempts: 1, reviewRecalls: 1 });
 globalThis.setTimeout = timeout;
 assert.deepEqual(calls.splice(0), ['/api/learning']); // retry cancelled
+api.setAnalyticsExcluded(false);
+const active = [];
+globalThis.fetch = async (_, options) => { active.push(options.signal); return { status: 204 }; };
+fakeClient.rpc = () => ({ abortSignal: async signal => { active.push(signal); return {}; } });
+await send();
+api.setAnalyticsExcluded(true);
+assert.equal(active.length, 2);
+assert(active.every(signal => signal.aborted));
 api.setAnalyticsExcluded(false);
 storage.setItem = () => { throw Error('quota'); };
 assert.equal(api.setAnalyticsExcluded(true), false);
