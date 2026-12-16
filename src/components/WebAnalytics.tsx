@@ -1,0 +1,35 @@
+import { Component, useSyncExternalStore, type ReactNode } from 'react';
+import { Analytics } from '@vercel/analytics/react';
+import { analyticsPath, canMeasureVisit, filterPageView } from '../lib/webAnalytics';
+
+function subscribe(onChange: () => void) {
+  window.addEventListener('popstate', onChange);
+  return () => window.removeEventListener('popstate', onChange);
+}
+
+function currentPath() {
+  return window.location.pathname;
+}
+
+function PageViews() {
+  // App re-renders on push/replace. Back and forward can keep the same screen.
+  const pathname = useSyncExternalStore(subscribe, currentPath);
+  const path = analyticsPath(pathname);
+  // A defined route (including null) disables automatic history tracking.
+  return <Analytics route={path} path={path} beforeSend={filterPageView} />;
+}
+
+// Isolate SDK render and effect failures from the spelling app.
+export class WebAnalytics extends Component {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render(): ReactNode {
+    if (this.state.failed || !import.meta.env.PROD) return null;
+    if (!canMeasureVisit(window.location.origin, navigator.doNotTrack, document.referrer)) return null;
+    return <PageViews />;
+  }
+}

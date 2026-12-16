@@ -64,6 +64,10 @@ The following Apple App Privacy categories are not currently declared for Spelio
 - Hands
 - Head
 
+## Vercel Web Analytics review
+
+Web analytics requires the production HTTPS origin. The bundled iOS Capacitor app is excluded. The published answers above remain a historical record. Before the next release, verify that the iOS build makes no Vercel Analytics requests and review Product Interaction and analytics purposes in App Store Connect, including the separate mobile typo-grace counters.
+
 ## Future Changes Requiring Privacy Review
 
 The App Store privacy declaration must be reviewed before release if Spelio adds or enables any of the following:

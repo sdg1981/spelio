@@ -1,3 +1,4 @@
+import { WebAnalytics } from './components/WebAnalytics';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Home } from './components/Home';
 import { CustomListCreatePage, CustomListEntryPage, CustomListSharePage } from './components/CustomLists';
@@ -1198,6 +1199,7 @@ export default function App() {
 
   return (
     <div className={publicAppClassName} data-theme={storage.settings.theme}>
+      <WebAnalytics />
       <PublicMetadata
         origin={getPublicOrigin()}
         pathname={window.location.pathname}

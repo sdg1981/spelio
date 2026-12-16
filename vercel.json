@@ -51,7 +51,7 @@
       "destination": "/api/$1"
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/((?!api/|_vercel/insights/).*)",
       "destination": "/index.html"
     }
   ]

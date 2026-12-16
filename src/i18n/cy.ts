@@ -512,7 +512,7 @@ export const cy = {
     privacyBody1: 'Mae Spelio wedi’i gynllunio i weithio heb gyfrif.',
     privacyBody2: 'Mae eich cynnydd sillafu, eich gosodiadau, eich geiriau anodd a hanes eich sesiynau yn cael eu cadw’n lleol ar eich dyfais gan ddefnyddio storfa eich porwr. Mae hyn yn helpu Spelio i gofio beth rydych wedi’i ymarfer ac i awgrymu beth i’w wneud nesaf.',
     privacyBody3: 'Gallwch ddileu’r cynnydd lleol hwn unrhyw bryd drwy ddefnyddio “Ailosod cynnydd” yn y Gosodiadau.',
-    privacyBody4: 'Gall Spelio gasglu gwybodaeth ddefnydd ddienw er mwyn helpu i wella’r ap, megis sesiynau a ddechreuwyd, sesiynau a gwblhawyd, rhestrau geiriau a ymarferwyd, ac a yw nodweddion fel adolygu neu ddatgelu yn cael eu defnyddio. Defnyddir y wybodaeth hon dim ond i ddeall beth sy’n ddefnyddiol a beth sydd angen ei wella.',
+    privacyBody4: 'Ar spelio.app, rydym yn defnyddio Vercel Web Analytics i gyfrif ymwelwyr a golygfeydd tudalennau ac i weld pa wefannau sy’n cyfeirio ymwelwyr atom. Mae’n defnyddio dynodwr dros dro i wahaniaethu rhwng ymwelwyr heb gwcis olrhain ac yn adrodd ar leoliad bras, porwr a dyfais. Nid ydym yn cynnwys atebion sillafu, dynodwyr rhestrau na pharamedrau URL. Rydym hefyd yn cyfrif pa mor aml y defnyddir cywiriadau teipio ar ddyfeisiau symudol heb gofnodi’r hyn rydych yn ei deipio.',
     privacyBody5: 'Nid yw Spelio yn gwerthu data personol, nid yw’n defnyddio tracwyr hysbysebu, ac nid oes angen cyfrif defnyddiwr.',
     aboutBody1: 'Y fersiwn gyhoeddus bresennol: 1.0.3. Adeiladwyd gan Sam Gerrard.',
     aboutBody2: 'Mae Spelio yn helpu dysgwyr i feithrin hyder mewn sillafu Cymraeg drwy wrando, cofio ac ymarfer sillafu dro ar ôl tro.',

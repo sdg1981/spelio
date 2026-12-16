@@ -512,7 +512,7 @@ export const en = {
     privacyBody1: 'Spelio is designed to work without an account.',
     privacyBody2: 'Your spelling progress, settings, difficult words, and session history are stored locally on your device using your browser’s storage. This helps Spelio remember what you have practised and recommend what to do next.',
     privacyBody3: 'You can delete this local progress at any time using Reset progress in Settings.',
-    privacyBody4: 'Spelio may collect anonymous usage information to help improve the app, such as sessions started, sessions completed, word lists practised, and whether features like review or reveal are being used. This information is used only to understand what is useful and what needs improving.',
+    privacyBody4: 'On spelio.app, we use Vercel Web Analytics to count visitors and page views and see which sites refer visitors. It uses a short-lived visitor hash without tracking cookies and reports approximate location, browser and device information. We exclude spelling answers, list identifiers and URL parameters. We also count how often mobile typing corrections are used, without recording what you type.',
     privacyBody5: 'Spelio does not sell personal data, does not use advertising trackers, and does not require a user account.',
     aboutBody1: 'Current public release: 1.0.3. Built by Sam Gerrard.',
     aboutBody2: 'Spelio helps learners build confidence in Welsh spelling through listening, recall, and repeated spelling practice.',

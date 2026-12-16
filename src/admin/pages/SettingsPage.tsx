@@ -46,7 +46,7 @@ export function SettingsPage({ repository, navigate }: { repository: AdminReposi
           <SettingRow label="Azure Voice status" status="Not connected" tone="slate" />
           <SettingRow label="ElevenLabs status" status="Experimental" tone="amber" />
           <SettingRow label="Storage status" status="Mock only" tone="amber" />
-          <SettingRow label="Analytics status" status="Disabled" tone="slate" />
+          <SettingRow label="Vercel Web Analytics" status="Public site only" tone="slate" />
           <SettingRow label="Admin analytics excluded" status="Enabled" tone="green" />
         </AdminCard>
         <AdminCard className="p-5">

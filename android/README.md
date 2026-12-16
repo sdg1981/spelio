@@ -1,5 +1,7 @@
 # Spelio Android TWA
 
+The TWA loads the production website, so eligible sessions can send page views to Vercel Web Analytics. Review Google Play Data safety for app interactions, approximate location and analytics purposes when deploying this web change. No native analytics SDK is installed.
+
 This is a minimal Trusted Web Activity wrapper for the Spelio PWA at `https://spelio.app`.
 
 It does not add native login, sync, analytics, ads, subscriptions, push notifications, background sync, or native-only behaviour. The app state remains the existing browser/PWA state handled by Spelio on the web.
