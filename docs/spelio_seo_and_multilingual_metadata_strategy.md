@@ -1,7 +1,7 @@
 # Spelio SEO and Multilingual Metadata Strategy
 
 Version: 1.0  
-Status: Strategy only - no app implementation yet
+Status: Route-aware metadata and XML sitemap implemented
 
 ## 1. Product SEO Philosophy
 
@@ -490,3 +490,9 @@ Scope:
 - add hreflang only when Welsh URLs and equivalent Welsh content are stable
 
 This keeps Spelio ready for multilingual growth without adding premature complexity.
+
+## 13. XML sitemap
+
+Vite copies `public/sitemap.xml` to the site root. `robots.txt` advertises it. Include the homepage, How Spelio Works, Word Lists, Spelling Basics and its canonical topics, About, Install and Privacy. Use one URL per page across interface languages. Omit `/cy`, aliases, query variants, admin, private and temporary content, session screens and all `noindex` pages. Individual shared lists depend on live availability, so only the catalogue is listed.
+
+When adding a permanent page, update the sitemap and the selection in `tests/publicMetadata.test.ts`. The test checks canonical URLs, indexability and coverage of the topic catalogue. Omit `lastmod` until reliable per-page modification dates exist.

@@ -32,6 +32,7 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
   if (url.pathname === '/native-app-update-policy.json') return;
+  if (url.pathname === '/sitemap.xml' || url.pathname === '/robots.txt') return;
 
   if (request.mode === 'navigate') {
     event.respondWith(networkFirst(request, '/'));

@@ -1,3 +1,4 @@
+import { spellingBasicsTopics } from '../src/content/spellingBasics';
 import { wordLists } from '../src/data/wordLists';
 import { resolvePublicMetadata } from '../src/lib/publicMetadata';
 import { getWordListPath } from '../src/lib/wordListSharing';
@@ -21,6 +22,22 @@ function getMetaContent(source: string, attribute: 'name' | 'property', value: s
 const origin = 'https://spelio.app';
 const { readFileSync } = require('fs');
 const staticHomepage = readFileSync('index.html', 'utf8');
+
+const sitemap = readFileSync('public/sitemap.xml', 'utf8');
+const locations = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1]);
+const sitemapPaths = [
+  '/', '/how-spelio-works', '/word-lists', '/about', '/privacy', '/install', '/spelling-basics',
+  ...spellingBasicsTopics.map(topic => `/spelling-basics/${topic.slug}`)
+];
+assertEqual(locations.length, sitemapPaths.length, 'Sitemap should contain only the selected public pages.');
+for (const pathname of sitemapPaths) {
+  const metadata = resolvePublicMetadata({ origin, pathname, interfaceLanguage: 'en' });
+  assertEqual(metadata.robots, 'index, follow', 'Sitemap page must be indexable: ' + pathname);
+  assertEqual(metadata.canonicalUrl, origin + pathname, 'Sitemap page must be canonical: ' + pathname);
+  assert(locations.includes(metadata.canonicalUrl), 'Missing sitemap URL: ' + metadata.canonicalUrl);
+}
+assert(readFileSync('public/robots.txt', 'utf8').includes('Sitemap: ' + origin + '/sitemap.xml'),
+  'robots.txt should advertise the production sitemap.');
 
 const home = resolvePublicMetadata({
   origin,
