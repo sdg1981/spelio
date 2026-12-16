@@ -1,4 +1,4 @@
--- Disposable local database after 202612160004, with the catalogue seeded.
+-- Disposable local database after 202612160005, with the catalogue seeded.
 begin;
 truncate public.learning_sessions, public.learning_daily, public.engagement_totals,
   public.engagement_receipts, public.engagement_daily, public.legacy_learning_retries;
@@ -41,7 +41,7 @@ begin
   -- Restore a live receipt so each report combines both sources.
   perform public.record_engagement_milestone(current_id,'days',1);
   perform public.record_engagement_milestone(current_id,'days',1);
-  assert public.learning_report(7)->'popular' = 'null'::jsonb;
+  assert public.learning_report(7)->'popular'->0->>'started' = '3';
   assert public.learning_report(30)->'popular'->0->>'started' = '5';
   assert (public.learning_report(90)->>'recallRate')::numeric = 50;
   assert public.learning_report(90)->>'words' = '9';
@@ -93,5 +93,17 @@ begin
   assert not exists(select from public.learning_sessions where id=stale);
   assert not exists(select from public.engagement_receipts where id=stale);
   assert (select hits=9 from public.engagement_totals);
+  -- One-start library lists compete for the nine places after the most used list.
+  insert into public.learning_sessions(id,day,kind,platform,material,total)
+    select gen_random_uuid(),d-4,'library','web',id,2 from public.word_lists
+    where is_active and id <> list_id order by name,id limit 10;
+  assert (select count(*)=10 from public.learning_sessions where material <> list_id);
+  perform public.close_learning_days();
+  assert jsonb_array_length(public.learning_report(7)->'popular') = 10;
+  assert public.learning_report(7)->'popular'->0->>'started' = '4';
+  assert public.learning_report(7)->'popular'->9->>'started' = '1';
+  assert public.learning_report(7)->'popular'->9->>'label' = (
+    select name from public.word_lists where is_active and id <> list_id order by name,id offset 8 limit 1
+  );
 end $$;
 rollback;
