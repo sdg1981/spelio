@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { exclusionKey } from '../lib/practice/sendLearningActivity';
 import { ArrowLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { FeedbackFormContent, Footer, getFeedbackLearningMethodOptions, getFeedbackSignalOptions } from './Footer';
@@ -145,6 +147,11 @@ export function PrivacyPage({
   onInterfaceLanguageChange: (language: InterfaceLanguage) => void;
   t: Translate;
 }) {
+  const [excluded, setExcluded] = useState(() => {
+    try { return localStorage.getItem(exclusionKey) === '1'; }
+    catch { return true; }
+  });
+  const [saveFailed, setSaveFailed] = useState(false);
   return (
     <PublicPageShell
       interfaceLanguage={interfaceLanguage}
@@ -160,6 +167,20 @@ export function PrivacyPage({
         <p>{t('footer.privacyBody2')}</p>
         <p>{t('footer.privacyBody3')}</p>
         <p>{t('footer.privacyBody4')}</p>
+        <p>{t('footer.learningPrivacy')}</p>
+        <label className="flex items-start gap-3">
+          <input type="checkbox" className="mt-1" checked={excluded} onChange={event => {
+            const checked = event.target.checked;
+            try {
+              if (checked) localStorage.setItem(exclusionKey, '1');
+              else localStorage.removeItem(exclusionKey);
+              setExcluded(checked);
+              setSaveFailed(false);
+            } catch { setSaveFailed(true); }
+          }} />
+          {t('footer.excludeLearning')}
+        </label>
+        {saveFailed && <p role="alert">{t('footer.preferenceFailed')}</p>}
         <p>{t('footer.privacyBody5')}</p>
       </div>
     </PublicPageShell>

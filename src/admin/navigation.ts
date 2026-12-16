@@ -34,6 +34,12 @@ export const adminNavGroups: AdminNavGroup[] = [
         description: 'Editorial dashboard for current Spelio content health.'
       },
       {
+        label: 'Learner Analytics',
+        path: '/admin/analytics',
+        icon: 'overview',
+        description: 'Aggregate practice sessions and completed words.'
+      },
+      {
         label: 'Collections',
         path: '/admin/collections',
         icon: 'collections',

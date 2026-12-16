@@ -90,3 +90,7 @@ The App Store privacy declaration must be reviewed before release if Spelio adds
 - any advertising or tracking SDK
 
 Future Codex/AI changes that introduce new data collection must update this document and may require updating App Store Connect privacy declarations before release.
+
+## Review before releasing learner analytics
+
+The historical answers above predate the first-party practice counters. Before shipping a bundled iOS build with collection enabled, declare Usage Data → Product Interaction for Analytics in App Store Connect. Review Other Usage Data and the existing typo counters for the same purpose. The design does not link session counts to a user or use them for tracking. Confirm this against the release build, hosting logs and processors. No new device ID is used. Verify the English and Welsh privacy notice and opt-out in the bundle. [Apple definitions](https://developer.apple.com/app-store/app-privacy-details/).

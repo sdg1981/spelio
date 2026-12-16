@@ -1,3 +1,4 @@
+import { LearnerAnalyticsPage } from './pages/LearnerAnalyticsPage';
 import { AdminLayout } from './components/AdminLayout';
 import { useAdminPath } from './utils/router';
 import { AudioQueuePage } from './pages/AudioQueuePage';
@@ -31,6 +32,7 @@ export function AdminApp() {
 }
 
 function AdminRoute({ path, navigate, repository }: { path: string; navigate: (path: string) => void; repository: AdminRepository }) {
+  if (path === '/admin/analytics') return <LearnerAnalyticsPage />;
   if (path === '/admin') return <OverviewPage navigate={navigate} repository={repository} />;
   if (path === '/admin/word-lists') return <WordListsPage navigate={navigate} repository={repository} />;
   if (path === '/admin/custom-lists') return <CustomListsPage repository={repository} />;

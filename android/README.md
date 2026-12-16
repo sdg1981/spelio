@@ -219,3 +219,5 @@ https://spelio.app/.well-known/assetlinks.json
 7. Install through the private Play closed-testing link and confirm the app opens `https://spelio.app` without browser UI after Digital Asset Links verification. Do not publish this testing link on the public install page.
 
 Remaining manual steps are signing-key creation/storage, Play Console setup, the store listing, and publishing the live `assetlinks.json` file with the final Play signing certificate fingerprint.
+
+Before enabling learner analytics on the website, review Google Play Data safety for App activity → App interactions collected for Analytics, including optional collection through the Privacy opt-out. Recheck sharing, security and retention answers against provider arrangements and all distributed versions. The TWA receives the website change without an APK update and reports as Web. No new device identifier is introduced. See [Google Play data types](https://support.google.com/googleplay/android-developer/answer/10787469).

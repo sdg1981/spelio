@@ -1,3 +1,4 @@
+import type { Recorder } from '../lib/practice/learnerAnalytics';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ElementType, KeyboardEvent as ReactKeyboardEvent, MouseEvent, PointerEvent, ReactNode } from 'react';
 import { createPortal, flushSync } from 'react-dom';
@@ -203,6 +204,8 @@ export function Practice({
   reviewWordIds,
   includeRecapDue = false,
   sessionKey = 0,
+  recorder,
+  shared = false,
   practiceTestMode = false,
   defaultAudioProvider = DEFAULT_AUDIO_PROVIDER,
   interfaceAudioClips,
@@ -227,6 +230,8 @@ export function Practice({
   reviewWordIds?: string[];
   includeRecapDue?: boolean;
   sessionKey?: number;
+  recorder?: Recorder;
+  shared?: boolean;
   practiceTestMode?: boolean;
   defaultAudioProvider?: DefaultAudioProvider;
   interfaceAudioClips: InterfaceAudioClipRegistry;
@@ -362,6 +367,8 @@ export function Practice({
     disableQuickRecap,
     detached,
     sessionKey,
+    recorder,
+    shared,
     onStorageChange,
     onComplete,
     onPostAnswerEnglishConfirmation: setPostAnswerEnglishConfirmationWordId,

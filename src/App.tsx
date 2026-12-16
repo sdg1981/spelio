@@ -1,3 +1,5 @@
+import { createRecorder } from './lib/practice/learnerAnalytics';
+import { sendLearningActivity } from './lib/practice/sendLearningActivity';
 import { WebAnalytics } from './components/WebAnalytics';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Home } from './components/Home';
@@ -171,6 +173,7 @@ export default function App() {
   const [feedbackModalOpen, setFeedbackModalOpen] = useState(false);
   const [lastResult, setLastResult] = useState<SessionResult | null>(storage.lastSessionResult);
   const [practiceSessionKey, setPracticeSessionKey] = useState(0);
+  const recorder = useMemo(() => createRecorder(sendLearningActivity), [practiceSessionKey]);
   const [practiceStartStorage, setPracticeStartStorage] = useState<SpelioStorage | null>(null);
   const [resetStatusVisible, setResetStatusVisible] = useState(false);
   // Do not expose the bundled snapshot as current content while the authoritative
@@ -1054,6 +1057,8 @@ export default function App() {
       reviewWordIds={reviewWordIds}
       includeRecapDue={recapMode}
       sessionKey={practiceSessionKey}
+      recorder={recorder}
+      shared={Boolean(activeSharedContext)}
       practiceTestMode={practiceTestMode}
       defaultAudioProvider={defaultAudioProvider}
       interfaceAudioClips={interfaceAudioClips}

@@ -2191,58 +2191,15 @@ Analytics should be stored separately from local learner progress. Local progres
 
 Analytics failure must never affect the practice experience.
 
-### 17.2 Recommended anonymous events
+### 17.2 Learner analytics
 
-Recommended MVP events:
+Use first-party session counts to improve spelling practice and content. Start on the first processed spelling attempt or successful letter reveal, including a quick recap. Count each completed word position once, including assisted words and the optional recap. No counts for individual keys, retries, hints, audio or partial reveals. Only the practice finish callback marks a session complete.
 
-- `session_started`
-- `session_completed`
-- `session_abandoned`
-- `review_started`
-- `review_completed`
-- `list_completed`
-- `audio_replayed`
-- `reveal_used`
-- `difficult_word_marked`
-- `difficult_word_resolved`
-- `audio_unavailable`
-- `custom_list_create_started`
-- `custom_list_create_succeeded`
-- `custom_list_create_failed`
-- `custom_list_shared`
-- `custom_list_practice_started`
-- `frontend_error`
+Keep one random in-memory session UUID per launch. Store only its UTC start day (server receipt), broad practice type and platform, recognised public list ID when unambiguous, expected and completed word counts and completion flag alongside the UUID in Supabase. Exclude custom identifiers and text. Retain the current UTC day and preceding 89 days with daily deletion. No persistent analytics ID, cross-session linkage or reuse of the custom-list abuse key. No device estimates. A future returning-device measure would count devices active on at least two UTC dates within the period, distinct from people and cohort retention, subject to fresh privacy review.
 
-Events should include only the minimum useful context, such as anonymous session ID, list ID, word ID where needed for aggregate difficulty analysis, review mode, duration, accuracy bucket or aggregate result, reveal count, replay count, and error type.
+### 17.3 Learner Analytics dashboard
 
-Do not send exact typed answers or full answer-entry history.
-
-### 17.3 Founder observation dashboard
-
-Add a small founder-only observation dashboard inside the existing admin panel.
-
-The dashboard should show aggregate-only views such as:
-
-- Sessions started
-- Sessions completed
-- Completion rate
-- Average session duration
-- Average accuracy
-- Reveal usage rate
-- Audio replay frequency
-- Review difficult words usage
-- Returning anonymous device count
-- List-level completion rate
-- List-level average accuracy
-- List-level reveal rate
-- Most difficult words by aggregate incorrect/reveal rate
-- Missing audio count
-- Audio playback failures
-- Frontend/API errors
-- Lightweight custom-list visibility, if implemented, including public ID, timestamps, expiry, status, word/audio summary, share URL, and moderation pass/rejected/failed status
-
-This dashboard is for founder observation and product learning only. It should not become a learner-facing dashboard in the MVP.
-Custom-list visibility should not become full editing, teacher libraries, class management, pupil tracking, or reporting.
+Only authorised admins can query aggregates. For 7, 30 or 90 UTC calendar days including today, attribute all counts to starts in the window. Divide matched completions by starts, leaving the rate unavailable without starts. Show daily starts and matched completions, practice and platform totals and the top ten identifiable lists by starts using live catalogue names. No profiles or backfill. Vercel Web Analytics, bot monitoring, Google Search Console and the aggregate mobile typo counters remain separate.
 
 ### 17.4 Admin analytics exclusion
 
@@ -2262,7 +2219,7 @@ This rule exists because founder testing will be frequent and would otherwise di
 
 Use lightweight first-party event logging through a serverless API route.
 
-Consider Plausible or Vercel Analytics for basic page-level analytics.
+Use the existing Vercel integration for basic page-level analytics.
 
 Do not introduce PostHog or complex product analytics unless later needed.
 
@@ -2270,7 +2227,7 @@ Prefer aggregate daily statistics over long-term raw event storage. Keep raw eve
 
 Events should be queued or batched where sensible.
 
-Respect browser Do Not Track or a future analytics opt-out setting where practical.
+Honour Do Not Track and the local session-count opt-out on the Privacy page.
 
 ### 17.6 Privacy and legal note
 

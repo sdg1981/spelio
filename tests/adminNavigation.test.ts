@@ -27,7 +27,7 @@ const contentGroup = adminNavGroups.find(group => group.label === 'Content');
 assert(contentGroup, 'Content group should exist.');
 assertEqual(
   contentGroup.items.map(item => item.label).join('|'),
-  'Overview|Collections|Word Lists|Words|Custom Lists',
+  'Overview|Learner Analytics|Collections|Word Lists|Words|Custom Lists',
   'Content group should keep learner-facing content maintenance separate from audio, system, and internal reference metadata.'
 );
 

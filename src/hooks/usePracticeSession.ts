@@ -1,3 +1,4 @@
+import { practiceSource, type Recorder } from '../lib/practice/learnerAnalytics';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PracticeWord, WordList } from '../data/wordLists';
 import { getAnswer, getPrompt } from '../data/wordLists';
@@ -117,6 +118,8 @@ export function usePracticeSession({
   disableQuickRecap = false,
   detached = false,
   sessionKey = 0,
+  recorder,
+  shared = false,
   onStorageChange,
   onComplete,
   onPostAnswerEnglishConfirmation,
@@ -136,6 +139,8 @@ export function usePracticeSession({
   disableQuickRecap?: boolean;
   detached?: boolean;
   sessionKey?: number;
+  recorder?: Recorder;
+  shared?: boolean;
   onStorageChange: (next: SpelioStorage) => void;
   onComplete: (result: SessionResult, nextStorage: SpelioStorage) => void;
   onPostAnswerEnglishConfirmation?: (wordId: string | null) => void;
@@ -154,6 +159,12 @@ export function usePracticeSession({
     () => disableQuickRecap ? null : selectPreSessionRecapWord(sessionStorage, lists, session.words, reviewDifficult || includeRecapDue),
     [sessionKey]
   );
+  function beginMeasurement() {
+    recorder?.begin(session.words.length + Number(Boolean(recapWord)), () => practiceSource(
+      session.listIds.length === 1 ? lists.find(list => list.id === session.listIds[0]) : undefined,
+      reviewDifficult || includeRecapDue, detached, shared
+    ));
+  }
   const sessionIdentity = `${recapWord?.id ?? ''}:${session.words.map(word => word.id).join('|')}`;
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isRecapActive, setIsRecapActive] = useState(Boolean(recapWord));
@@ -500,13 +511,15 @@ export function usePracticeSession({
     setIsComplete(true);
     stopCurrentAudio(true);
     if (storageRef.current.settings.soundEffects) playTone('completion');
+    recorder?.finish();
     onComplete(result, nextStorage);
-  }, [detached, lists, onComplete, onStorageChange, reviewDifficult, includeRecapDue, session.listIds, session.words.length, stats, storage, stopCurrentAudio]);
+  }, [recorder, detached, lists, onComplete, onStorageChange, reviewDifficult, includeRecapDue, session.listIds, session.words.length, stats, storage, stopCurrentAudio]);
 
   function completeWord(forceDifficult = false) {
     if (!currentWord) return;
     recordPracticeInteraction();
 
+    recorder?.word(isRecapActive ? 1 : currentIndex + 1 + Number(Boolean(recapWord)));
     const completingInjectedRecap = isRecapActive;
     const completingRecap = completingInjectedRecap || includeRecapDue;
     const hadIssueInThisSession =
@@ -640,6 +653,7 @@ export function usePracticeSession({
     });
     const lastOutcome = [...processed.outcomes].reverse().find(outcome => outcome.type !== 'ignored');
 
+    if (lastOutcome || committedPendingWrong) beginMeasurement();
     if (
       !committedPendingWrong &&
       processed.wrongFeedback &&
@@ -702,7 +716,7 @@ export function usePracticeSession({
     commitIncorrectAttempt(inputPosition, attempted);
 
     return { type: 'incorrect', inputPosition, attempted };
-  }, [currentWord?.id, isComplete, isRecapActive, onMobileTypoGraceEvent, storage.settings.welshSpelling, storage.settings.soundEffects, strictAssessmentMode]);
+  }, [recorder, currentIndex, currentWord?.id, isComplete, isRecapActive, onMobileTypoGraceEvent, storage.settings.welshSpelling, storage.settings.soundEffects, strictAssessmentMode]);
 
   const removeLastInput = useCallback(() => {
     if (!currentWord || isComplete || inputLockedRef.current) return false;
@@ -738,6 +752,7 @@ export function usePracticeSession({
     const answer = getPracticeAnswer(currentWord);
     const nextIndex = findNextInputIndex(answer, lettersRef.current);
     if (nextIndex < 0) return;
+    beginMeasurement();
 
     const nextLetters = lettersRef.current.map((letter, index) => index === nextIndex ? { value: answer[nextIndex], revealed: true } : letter);
     setLetters(nextLetters);
@@ -769,7 +784,7 @@ export function usePracticeSession({
         completeWord(true);
       }, REVEALED_WORD_COMPLETION_DELAY_MS);
     }
-  }, [currentWord?.id, isComplete, isRecapActive, t]);
+  }, [recorder, currentIndex, currentWord?.id, isComplete, isRecapActive, t]);
 
   const markCurrentWordRevealed = useCallback(() => {
     if (!currentWord || isComplete) return;
