@@ -8770,7 +8770,6 @@ body:has(> #root > .public-app[data-theme="dark"]:is(
 }
 
 .word-lists-section-heading h2,
-.upcoming-journeys h2,
 .practice-library-growth-card h2{
   margin:0;
   color:var(--text-primary, #071522);
@@ -8807,8 +8806,7 @@ body:has(> #root > .public-app[data-theme="dark"]:is(
 
 .learning-journey-icon,
 .practice-library-card-icon,
-.practice-library-growth-icon,
-.upcoming-journey-card > span{
+.practice-library-growth-icon{
   display:grid;
   place-items:center;
   flex:0 0 auto;
@@ -9090,50 +9088,11 @@ body:has(> #root > .public-app[data-theme="dark"]:is(
   color:currentColor;
 }
 
-.upcoming-journeys{
-  gap:14px;
-}
-
-.upcoming-journeys h2{
-  font-size:18px;
-}
-
-.upcoming-journey-grid{
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:18px;
-}
-
-.upcoming-journey-card{
-  display:flex;
-  align-items:center;
-  gap:16px;
-  min-width:0;
-  border:1px solid rgba(7,21,34,.07);
-  border-radius:8px;
-  background:rgba(255,255,255,.68);
-  box-shadow:0 16px 42px rgba(7,21,34,.04);
-  padding:20px;
-}
-
-.upcoming-journey-card > span{
-  width:54px;
-  height:54px;
-}
-
-.upcoming-journey-card h3{
+.learning-journey-note{
   margin:0;
-  color:var(--text-primary, #071522);
-  font-size:18px;
-  font-weight:900;
-  line-height:1.16;
-}
-
-.upcoming-journey-card p{
-  margin:6px 0 0;
   color:var(--text-secondary, #5f6b78);
   font-size:14px;
-  line-height:1.25;
+  line-height:1.4;
 }
 
 .practice-library-card-grid{
@@ -9325,10 +9284,6 @@ body:has(> #root > .public-app[data-theme="dark"]:is(
     margin-top:0;
   }
 
-  .upcoming-journey-grid{
-    grid-template-columns:repeat(3,minmax(0,1fr));
-  }
-
   .practice-library-card-grid{
     grid-template-columns:repeat(3,minmax(0,1fr));
   }
@@ -9443,7 +9398,6 @@ body:has(> #root > .public-app[data-theme="dark"]:is(
 
 .public-app[data-theme="dark"] .word-lists-page :is(
   .learning-journey-card,
-  .upcoming-journey-card,
   .practice-library-card,
   .practice-library-growth-card,
   .word-lists-search-card
@@ -9465,7 +9419,6 @@ body:has(> #root > .public-app[data-theme="dark"]:is(
 .public-app[data-theme="dark"] .word-lists-page :is(
   .learning-journey-main h3,
   .learning-journey-main strong,
-  .upcoming-journey-card h3,
   .practice-library-card-title,
   .practice-library-card-footer
 ){
@@ -9476,7 +9429,7 @@ body:has(> #root > .public-app[data-theme="dark"]:is(
   .word-lists-introduction,
   .word-lists-section-heading p,
   .learning-journey-main p,
-  .upcoming-journey-card p,
+  .learning-journey-note,
   .practice-library-card-subtitle,
   .practice-library-card-status,
   .practice-library-growth-card p,
@@ -9520,15 +9473,6 @@ body:has(> #root > .public-app[data-theme="dark"]:is(
 .public-app[data-theme="dark"] .word-lists-page .practice-library-card:nth-child(3n+3) .practice-library-card-icon{
   background:var(--word-lists-icon-blue);
   color:#9bcddd;
-}
-
-.public-app[data-theme="dark"] .word-lists-page .upcoming-journey-card{
-  background:var(--word-lists-card-subtle);
-}
-
-.public-app[data-theme="dark"] .word-lists-page .upcoming-journey-card > span{
-  background:var(--word-lists-card-raised);
-  color:var(--word-lists-card-faint);
 }
 
 .public-app[data-theme="dark"] .word-lists-page :is(
@@ -10036,14 +9980,9 @@ body:has(> #root > .public-app[data-theme="dark"]:is(
     white-space:normal;
   }
 
-  .upcoming-journey-grid,
   .practice-library-card-grid,
   .foundations-pattern-list{
     grid-template-columns:1fr;
-  }
-
-  .upcoming-journey-card{
-    padding:18px;
   }
 
   .practice-library-card{

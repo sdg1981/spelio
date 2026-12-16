@@ -3925,12 +3925,14 @@ test('expanded Foundations pattern pills render inside the learning journey card
   const cardStart = practiceSource.indexOf('<article className={`learning-journey-card');
   const patternList = practiceSource.indexOf('<div className="foundations-pattern-list"', cardStart);
   const cardEnd = practiceSource.indexOf('</article>', cardStart);
-  const nextSection = practiceSource.indexOf('<section className="word-lists-section upcoming-journeys"', cardStart);
+  const note = practiceSource.indexOf("<p className=\"learning-journey-note\">{t('wordLists.futurePlans')}</p>", cardStart);
+  const library = practiceSource.indexOf('className="word-lists-section practice-library-section"', cardStart);
 
   assert(cardStart >= 0, 'Foundations learning journey card should remain present.');
   assert(patternList > cardStart, 'Expanded Foundations pattern pills should render after the Foundations card starts.');
   assert(patternList < cardEnd, 'Expanded Foundations pattern pills should render inside the Foundations card.');
-  assert(cardEnd < nextSection, 'Upcoming learning journeys should remain outside the Foundations card.');
+  assert(cardEnd < note && note < library, 'Future plans should appear between the Foundations card and Practice Library.');
+  assert(!practiceSource.includes('upcoming-journey'), 'Upcoming journey placeholders should stay hidden.');
 });
 
 test('older storage without dialectPreference defaults to Mixed Welsh', () => {

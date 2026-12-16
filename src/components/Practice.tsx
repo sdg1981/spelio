@@ -3,7 +3,7 @@ import type { CSSProperties, ElementType, KeyboardEvent as ReactKeyboardEvent, M
 import { createPortal, flushSync } from 'react-dom';
 import * as LucideIcons from 'lucide-react';
 import type { LucideProps } from 'lucide-react';
-import { ArrowRight, BookOpen, CheckCircle2, ChevronUp, Copy, GitBranch, Grid2X2, GraduationCap, Lightbulb, MessageCircle, Search, Share2, ShieldCheck, SquareArrowLeft, X } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, Copy, Grid2X2, GraduationCap, Lightbulb, Search, Share2, ShieldCheck, SquareArrowLeft, X } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { ArrowLeft, Check, CircleX, Eye, MessageSquareQuote, Settings, Trash2, Volume2, VolumeX } from './Icons';
 import { FirstPracticeHint } from './FirstPracticeHint';
@@ -2701,25 +2701,7 @@ function WordListPageCatalogue({
             </button>
           </article>
         )}
-      </section>
-
-      <section className="word-lists-section upcoming-journeys" aria-labelledby="word-lists-upcoming-title">
-        <h2 id="word-lists-upcoming-title">{t('wordLists.upcomingLearningJourneys')}</h2>
-        <div className="upcoming-journey-grid">
-          {[
-            { title: t('wordLists.upcomingMutationAwareness'), icon: GitBranch },
-            { title: t('wordLists.upcomingAccents'), icon: ChevronUp },
-            { title: t('wordLists.upcomingYesNo'), icon: MessageCircle }
-          ].map(({ title, icon: Icon }) => (
-            <article className="upcoming-journey-card" key={title}>
-              <span aria-hidden="true"><Icon size={28} strokeWidth={1.8} /></span>
-              <div>
-                <h3>{title}</h3>
-                <p>{t('wordLists.comingSoon')}</p>
-              </div>
-            </article>
-          ))}
-        </div>
+        <p className="learning-journey-note">{t('wordLists.futurePlans')}</p>
       </section>
 
       <section className="word-lists-section practice-library-section" aria-labelledby="word-lists-practice-library-title">
