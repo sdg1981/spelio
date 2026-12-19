@@ -148,11 +148,25 @@ async function run() {
   await handler({ ...req, body: { ...hit, threshold: 0 } }, res);
   assert.equal(code, 400);
   const milestones = renderToStaticMarkup(<EngagementSummary days={7} report={{
-    first: '2026-09-01', rows: [{ measure: 'days', threshold: 2, period: 11, total: 74 }]
+    first: '2026-09-01', rows: [
+      { measure: 'sessions', threshold: 2, period: 7, total: 60 },
+      { measure: 'sessions', threshold: 1, period: 9, total: 73 },
+      { measure: 'days', threshold: 1, period: 8, total: 20 },
+      { measure: 'days', threshold: 2, period: 11, total: 12 },
+    ]
   }} />);
   assert.match(milestones, /Last 7 days/);
   assert.match(milestones, /All time/);
-  assert.match(milestones, />11<\/td><td>74</);
+  const cells = [...milestones.matchAll(/<td[^>]*>(.*?)<\/td>/g)].map(match => match[1].replace(/<[^>]+>/g, ''));
+  assert.deepEqual(cells.slice(0, 4), ['9', '73 (100%)', '7', '60 (82.2%)']);
+  assert.deepEqual(cells.slice(-8, -2), ['8', '20 (100%)', '11', '12 (60%)', '0', '0 (0%)']);
+  const zeroBaseline = renderToStaticMarkup(<EngagementSummary days={7} report={{
+    first: '2026-09-01', rows: [
+      { measure: 'days', threshold: 1, period: 0, total: 0 },
+      { measure: 'days', threshold: 2, period: 11, total: 74 },
+    ]
+  }} />);
+  assert.match(zeroBaseline.replace(/<[^>]+>/g, ' '), /74\s+—/);
   assert.match(milestones, /2026-09-01/);
   assert.match(renderToStaticMarkup(<EngagementSummary days={30} report={{ first: null, rows: [] }} />), /No milestones/);
   assert.match(renderToStaticMarkup(<EngagementSummary days={30} report="error" />), /unavailable/);

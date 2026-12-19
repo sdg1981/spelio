@@ -23,6 +23,7 @@ export function EngagementSummary({ report, days }: {
         <div className="mt-4 grid gap-6 lg:grid-cols-2">
           {(['sessions', 'days'] as const).map(measure => {
             const rows = report.rows.filter(row => row.measure === measure);
+            const firstTotal = rows.find(row => row.threshold === thresholds[measure][0])?.total ?? 0;
             const peak = Math.max(1, ...rows.map(row => row.total));
             return <table key={measure} className="w-full self-start text-right text-sm tabular-nums">
               <caption className="mb-2 text-left font-bold">
@@ -43,7 +44,13 @@ export function EngagementSummary({ report, days }: {
                       </div>
                     </div>
                   </th>
-                  <td>{row?.period ?? 0}</td><td>{total}</td>
+                  <td>{row?.period ?? 0}</td>
+                  <td className="font-semibold">
+                    {total}{' '}
+                    <span className="font-normal text-slate-500">
+                      {firstTotal ? `(${Math.round(total * 1000 / firstTotal) / 10}%)` : '—'}
+                    </span>
+                  </td>
                 </tr>;
               })}</tbody>
             </table>;
@@ -51,6 +58,7 @@ export function EngagementSummary({ report, days }: {
         </div>
         <p className="mt-3 text-sm text-slate-600">
           The selected period counts reports received on those UTC dates. Bars show all-time counts since the first report on {report.first}.
+          Percentages show the proportion of all-time recorded profiles that have reached each milestone, relative to the first milestone in that table.
           One completed session makes a practice day. These counts don’t measure cohort retention.
         </p>
       </>}
